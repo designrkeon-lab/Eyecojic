@@ -8,9 +8,9 @@ gsap.registerPlugin(ScrollTrigger)
 export function useSmoothScroll() {
   useEffect(() => {
     const lenis = new Lenis({
-      lerp: 0.075,
-      wheelMultiplier: 0.9,
-      touchMultiplier: 1.4,
+      lerp: 0.12,
+      wheelMultiplier: 1.2,
+      touchMultiplier: 2,
     })
 
     lenis.on('scroll', ScrollTrigger.update)

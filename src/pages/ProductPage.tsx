@@ -60,25 +60,24 @@ export default function ProductPage() {
       <div className="mx-auto max-w-7xl px-6 md:px-10">
         <Link
           to="/products"
-          className="pd-fade mb-10 inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.3em] text-smoke transition-colors hover:text-bronze"
+          className="pd-fade mb-10 inline-flex items-center gap-3 text-sm font-semibold uppercase tracking-widest text-umber/60 transition-colors hover:text-bronze"
         >
-          ← Our products
+          Back to Products
         </Link>
 
         {isEyecojicGel && (
-          <div className="pd-fade mb-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 border-y border-bronze/20 py-4 text-center text-[10px] font-medium uppercase tracking-[0.25em] text-bronze md:justify-between">
-            <span>Trusted by over 1 lakh doctors across India</span>
-            <span>Original Eyecojic formula</span>
+          <div className="pd-fade mb-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 border-y border-bronze/20 py-4 text-center md:justify-between">
+            <span className="text-sm font-semibold uppercase tracking-widest text-bronze">Original Eyecojic formula</span>
           </div>
         )}
 
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-20">
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <div className="pd-img relative overflow-hidden rounded-t-[8rem] bg-cream">
+            <div className="pd-img relative overflow-hidden rounded-t-[8rem] bg-[#fce9ed]">
               <img
                 src={product.img}
                 alt={product.name}
-                className="aspect-[4/5] w-full object-contain"
+                className="aspect-[4/5] w-full object-contain scale-110"
               />
               {product.badge && (
                 <span className="absolute left-6 top-6 border border-bronze/40 bg-ivory/90 px-3 py-1 text-[9px] uppercase tracking-[0.3em] text-bronze backdrop-blur-sm">
@@ -89,7 +88,7 @@ export default function ProductPage() {
             {isEyecojicGel && (
               <div className="mt-5 grid grid-cols-2 gap-px bg-umber/10 text-center sm:grid-cols-5">
                 {TRUST_POINTS.map((point) => (
-                  <p key={point} className="bg-ivory px-2 py-4 text-[9px] uppercase leading-relaxed tracking-[0.15em] text-umber">
+                  <p key={point} className="bg-white px-2 py-4 text-xs font-semibold uppercase tracking-widest text-umber">
                     {point}
                   </p>
                 ))}
@@ -98,7 +97,7 @@ export default function ProductPage() {
           </div>
 
           <div>
-            <p className="pd-fade text-[11px] uppercase tracking-[0.4em] text-bronze">
+            <p className="pd-fade text-xs font-semibold uppercase tracking-widest text-bronze">
               {isEyecojicGel ? 'Featured product' : product.category}
             </p>
             <h1 className="pd-fade mt-4 max-w-2xl font-serif text-4xl font-light leading-tight md:text-6xl">
@@ -121,18 +120,18 @@ export default function ProductPage() {
                   </p>
                 </div>
                 <div className="border-y border-umber/10 py-6">
-                  <h2 className="text-[11px] uppercase tracking-[0.35em] text-bronze">Ingredients</h2>
+                  <h2 className="text-xs font-semibold uppercase tracking-widest text-bronze">Ingredients</h2>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                    <p className="text-sm leading-relaxed text-umber"><strong className="font-medium">2% Kojic Acid</strong><br />Helps lighten dark circles and brighten the under-eye area.</p>
-                    <p className="text-sm leading-relaxed text-umber"><strong className="font-medium">Vitamin E</strong><br />Provides antioxidant protection and nourishes the skin.</p>
+                    <p className="text-base leading-relaxed text-umber/70"><strong className="font-semibold text-umber">2% Kojic Acid</strong><br />Helps lighten dark circles and brighten the under-eye area.</p>
+                    <p className="text-base leading-relaxed text-umber/70"><strong className="font-semibold text-umber">Vitamin E</strong><br />Provides antioxidant protection and nourishes the skin.</p>
                   </div>
                 </div>
                 <div>
-                  <h2 className="text-[11px] uppercase tracking-[0.35em] text-bronze">Key benefits</h2>
+                  <h2 className="text-xs font-semibold uppercase tracking-widest text-bronze">Key benefits</h2>
                   <ul className="mt-4 space-y-3">
                     {BENEFITS.map((benefit) => (
-                      <li key={benefit} className="flex items-start gap-3 text-sm font-light text-umber">
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-bronze" />
+                      <li key={benefit} className="flex items-start gap-3 text-base font-light text-umber/70">
+                        <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-bronze" />
                         {benefit}
                       </li>
                     ))}
@@ -154,19 +153,19 @@ export default function ProductPage() {
             <div className="pd-fade mt-10 flex items-end justify-between border-t border-umber/10 pt-6">
               <div>
                 <p className="font-serif text-4xl">{formatPrice(product.price)}</p>
-                <p className="mt-1 text-[10px] uppercase tracking-[0.3em] text-smoke">Inclusive of all taxes</p>
+                <p className="mt-1 text-sm font-semibold uppercase tracking-widest text-umber/50">Inclusive of all taxes</p>
               </div>
               <p className="text-[11px] uppercase tracking-[0.3em] text-smoke">{product.size}</p>
             </div>
 
             <div className="pd-fade mt-8 flex gap-3">
               <div className="flex items-center border border-umber/25">
-                <button onClick={() => setQty((current) => Math.max(1, current - 1))} className="px-4 py-3 transition-colors hover:bg-cream" aria-label="Decrease quantity">−</button>
+                <button onClick={() => setQty((current) => Math.max(1, current - 1))} className="px-4 py-3 transition-colors hover:bg-gray-50" aria-label="Decrease quantity">−</button>
                 <span className="w-10 text-center text-sm">{qty}</span>
-                <button onClick={() => setQty((current) => current + 1)} className="px-4 py-3 transition-colors hover:bg-cream" aria-label="Increase quantity">+</button>
+                <button onClick={() => setQty((current) => current + 1)} className="px-4 py-3 transition-colors hover:bg-gray-50" aria-label="Increase quantity">+</button>
               </div>
-              <button onClick={() => add(product.slug, qty)} className="flex-1 bg-bronze py-3 text-[11px] uppercase tracking-[0.3em] text-ivory transition-colors duration-500 hover:bg-bronze">
-                Add to cart · {formatPrice(product.price * qty)}
+              <button onClick={() => add(product.slug, qty)} className="flex-1 bg-bronze py-3 text-sm font-semibold uppercase tracking-widest text-white transition-colors duration-500 hover:bg-umber">
+                Buy Now
               </button>
             </div>
 
@@ -176,7 +175,7 @@ export default function ProductPage() {
                   <input value={pincode} onChange={(event) => { setPincode(event.target.value.replace(/\D/g, '').slice(0, 6)); setPincodeMessage('') }} inputMode="numeric" placeholder="Enter pincode" aria-label="Pincode" className="min-w-0 flex-1 bg-transparent px-4 text-sm outline-none placeholder:text-smoke/70" />
                   <button type="submit" className="px-4 text-[10px] uppercase tracking-[0.2em] text-bronze transition-colors hover:text-bronze">Check</button>
                 </form>
-                <button onClick={() => setWishlisted((current) => !current)} className={`border px-4 text-[10px] uppercase tracking-[0.2em] transition-colors ${wishlisted ? 'border-bronze bg-cream text-bronze' : 'border-umber/20 text-umber hover:border-bronze hover:text-bronze'}`}>
+                <button onClick={() => setWishlisted((current) => !current)} className={`border px-4 text-[10px] uppercase tracking-[0.2em] transition-colors ${wishlisted ? 'border-bronze bg-[#fff5f7] text-bronze' : 'border-umber/20 text-umber hover:border-bronze hover:text-bronze'}`}>
                   {wishlisted ? 'Wishlisted' : 'Wishlist'}
                 </button>
               </div>
@@ -207,7 +206,7 @@ export default function ProductPage() {
           <div className="grid grid-cols-1 gap-10 sm:grid-cols-3">
             {others.map((other) => (
               <Link key={other.slug} to={`/product/${other.slug}`} className="group">
-                <div className="aspect-square overflow-hidden bg-cream">
+                <div className="aspect-square overflow-hidden bg-white">
                   <img src={other.img} alt={other.name} className="h-full w-full object-contain transition-transform duration-[1.4s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]" />
                 </div>
                 <div className="mt-4 flex items-baseline justify-between">

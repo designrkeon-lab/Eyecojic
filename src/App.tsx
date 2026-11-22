@@ -11,7 +11,6 @@ import PrivacyPolicy from './pages/PrivacyPolicy'
 import TermsConditions from './pages/TermsConditions'
 import Nav from './sections/Nav'
 import Footer from './sections/Footer'
-import Closing from './sections/Closing'
 import CartDrawer from './components/CartDrawer'
 import { CartProvider } from './context/CartContext'
 import { useSmoothScroll, ScrollTrigger } from './hooks/useSmoothScroll'
@@ -58,7 +57,6 @@ export default function App() {
             <Route path="*" element={<Home />} />
           </Routes>
         </main>
-        <Closing />
         <Footer />
         <CartDrawer />
       </div>

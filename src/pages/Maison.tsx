@@ -138,7 +138,7 @@ export default function Maison() {
             {PROCESS.map((s) => (
               <div
                 key={s.n}
-                className="process-row group grid grid-cols-[auto_1fr] items-baseline gap-8 py-8 transition-colors duration-500 hover:bg-cream/60 md:grid-cols-[6rem_16rem_1fr] md:px-6"
+                className="process-row group grid grid-cols-[auto_1fr] items-baseline gap-8 py-8 transition-colors duration-500 hover:bg-gray-50 md:grid-cols-[6rem_16rem_1fr] md:px-6"
               >
                 <p className="font-serif text-3xl font-light text-linen transition-colors duration-500 group-hover:text-bronze">
                   {s.n}
@@ -155,7 +155,7 @@ export default function Maison() {
         {/* values */}
         <div className="values-grid mt-32 grid grid-cols-1 gap-px bg-umber/10 md:grid-cols-3">
           {VALUES.map((v) => (
-            <div key={v.title} className="value-card bg-ivory p-10 md:p-12">
+            <div key={v.title} className="value-card bg-white p-10 md:p-12">
               <p className="font-serif text-xl italic text-bronze">{v.title}</p>
               <p className="mt-4 text-sm font-light leading-relaxed text-umber">
                 {v.body}

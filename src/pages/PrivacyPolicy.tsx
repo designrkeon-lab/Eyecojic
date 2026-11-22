@@ -131,7 +131,7 @@ export default function PrivacyPolicy() {
   }, [])
 
   return (
-    <section ref={root} className="bg-ivory pb-20 pt-36 md:pt-44">
+    <section ref={root} className="bg-white pb-20 pt-36 md:pt-44">
       <div className="max-w-4xl mx-auto px-6 md:px-10">
 
         {/* Hero */}

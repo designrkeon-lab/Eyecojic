@@ -1,8 +1,6 @@
 ﻿import { useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { gsap } from '../hooks/useSmoothScroll'
-import Reviews from '../sections/Reviews'
-
 
 export default function Contact() {
   const root = useRef<HTMLElement>(null)
@@ -24,15 +22,7 @@ export default function Contact() {
         ease: 'power3.out',
         delay: 0.35,
       })
-      gsap.from('.contact-marketplace', {
-        autoAlpha: 0,
-        y: 24,
-        duration: 0.8,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.contact-marketplace', start: 'top 85%' },
-      })
     }, root)
-
     return () => context.revert()
   }, [])
 
@@ -42,28 +32,25 @@ export default function Contact() {
   }
 
   return (
-    <section ref={root} className="overflow-hidden pb-16 pt-28 md:pt-44 bg-ivory">
+    <section ref={root} className="overflow-hidden pb-16 pt-28 md:pt-44 bg-white">
       <div className="mx-auto max-w-7xl px-4 md:px-10">
 
         {/* Hero */}
         <div className="mb-16">
-          <p className="contact-reveal mb-6 flex items-center gap-4 text-[11px] uppercase tracking-[0.4em] text-bronze"> Contact Us
-          </p>
-          <h1 className="contact-reveal font-serif text-3xl font-light leading-[1.05] md:text-5xl lg:text-7xl text-umber">
-            We'd love to <em className="italic text-bronze">hear</em> from you.
+          <h1 className="contact-reveal font-serif text-3xl font-bold leading-[1.05] md:text-5xl lg:text-7xl text-umber">
+            We'd Love To Hear From You.
           </h1>
         </div>
 
         {/* Form */}
-        <div className="contact-panel mb-20">
+        <div className="contact-panel">
           <div className="grid grid-cols-1 gap-0 overflow-hidden rounded-2xl shadow-sm md:grid-cols-2">
 
             {/* left — info panel */}
             <div className="flex flex-col justify-between bg-bronze p-10 text-ivory md:p-14">
               <div>
-                <p className="mb-2 text-[10px] uppercase tracking-[0.4em] text-ivory/90">Get in touch</p>
-                <h2 className="font-serif text-3xl font-light leading-snug md:text-4xl">
-                  Let's talk about <em className="italic text-sand">your eyes.</em>
+                <h2 className="font-serif text-3xl font-bold leading-snug md:text-4xl">
+                  Let's Talk About Your Eyes.
                 </h2>
                 <p className="mt-4 text-sm font-light leading-relaxed text-ivory">
                   Reach out for inquiries, support, or collaborations. Our team is here to help.
@@ -144,7 +131,7 @@ export default function Contact() {
                   </div>
                   <button
                     type="submit"
-                    className="w-full rounded-lg bg-bronze py-4 text-[11px] uppercase tracking-[0.35em] text-ivory transition-colors hover:bg-bronze"
+                    className="w-full rounded-lg bg-bronze py-4 text-[11px] uppercase tracking-[0.35em] text-ivory transition-colors hover:bg-umber"
                   >
                     Send Message →
                   </button>
@@ -152,23 +139,6 @@ export default function Contact() {
               )}
             </div>
 
-          </div>
-        </div>
-
-        <Reviews />
-
-        {/* Marketplace row */}
-        <div className="contact-marketplace flex flex-col items-center justify-between gap-6 border-t border-umber/10 pt-10 md:flex-row">
-          <p className="text-sm font-light text-smoke">Also available on</p>
-          <div className="flex flex-wrap items-center gap-6">
-            {['Amazon', 'Flipkart', 'Myntra'].map((store) => (
-              <span
-                key={store}
-                className="border border-bronze/40 px-5 py-2 text-[11px] font-medium uppercase tracking-[0.25em] text-umber transition-colors hover:bg-bronze hover:text-ivory cursor-pointer"
-              >
-                {store}
-              </span>
-            ))}
           </div>
         </div>
 

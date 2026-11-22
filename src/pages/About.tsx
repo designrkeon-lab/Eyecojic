@@ -1,26 +1,6 @@
 ﻿import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { gsap } from '../hooks/useSmoothScroll'
-import Reviews from '../sections/Reviews'
-
-const VALUES: { title: string; img: string | null; icon?: string; body: string }[] = [
-  {
-    title: 'Natural Ingredients',
-    img: null,
-    body: 'Enriched with all-natural ingredients like kojic acid and vitamin E for visible, proven results.',
-  },
-  {
-    title: 'Science-Backed',
-    img: null,
-    body: 'Formulated after intensive R&D with a team of specialists and scientists dealing with eye issues.',
-  },
-  {
-    title: 'Trusted Since 1973',
-    img: null,
-    body: 'RLS has been a trusted name in ophthalmic care for over 50 years, committed to quality and affordability.',
-  },
-]
-
 
 export default function About() {
   const root = useRef<HTMLElement>(null)
@@ -34,111 +14,92 @@ export default function About() {
         ease: 'power3.out',
         stagger: 0.1,
       })
-      gsap.from('.about-value', {
-        autoAlpha: 0,
-        y: 40,
-        duration: 0.8,
-        ease: 'power3.out',
-        stagger: 0.12,
-        scrollTrigger: { trigger: '.about-values', start: 'top 78%' },
-      })
-      gsap.from('.about-review', {
-        autoAlpha: 0,
-        y: 30,
-        duration: 0.8,
-        ease: 'power3.out',
-        stagger: 0.12,
-        scrollTrigger: { trigger: '.about-reviews', start: 'top 80%' },
-      })
     }, root)
     return () => context.revert()
   }, [])
 
   return (
-    <section ref={root} className="overflow-hidden bg-ivory pb-16 pt-28 md:pt-44">
-      <div className="mx-auto max-w-7xl px-4 md:px-10">
+    <section ref={root} className="overflow-hidden bg-white pb-16 pt-28 md:pt-40">
+      <div className="mx-auto max-w-6xl px-5 md:px-10">
 
-        {/* ── HERO ── */}
-        <div className="about-reveal mb-20 grid items-center gap-10 grid-cols-1 md:grid-cols-2 md:gap-20">
+        {/* 1. LEGACY */}
+        <div className="about-reveal mb-14 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-16">
           <div>
-            <p className="mb-4 flex items-center gap-4 text-[11px] uppercase tracking-[0.4em] text-bronze"> About Eyecojic
-            </p>
-            <h1 className="font-serif text-3xl font-light leading-[1.05] text-umber md:text-5xl lg:text-6xl">
-              Care that <em className="italic text-bronze">wakes</em> you up.
-            </h1>
-            <p className="mt-6 max-w-md text-sm font-light leading-relaxed text-smoke">
-              Eyecojic brings a fresh point of view to everyday eye care — simple formulas, a cooling touch, and a ritual that fits real life.
-            </p>
-            <Link
-              to="/products"
-              className="mt-8 inline-flex items-center gap-3 rounded-full bg-bronze px-8 py-3 text-[11px] uppercase tracking-[0.3em] text-ivory transition-colors hover:bg-bronze"
-            >
-              Explore Products →
-            </Link>
-          </div>
-          <div className="relative overflow-hidden rounded-2xl bg-cream">
-            <img
-              src="/images/about.png"
-              alt="Eyecojic Under Eye Gel"
-              className="h-56 w-full object-contain p-8 md:h-96"
-            />
-          </div>
-        </div>
-
-        {/* ── WELCOME ── */}
-        <div className="about-reveal mb-16 grid gap-10 border-t border-umber/10 pt-16 md:grid-cols-2 md:gap-20">
-          <div>
-            <p className="mb-3 text-[11px] uppercase tracking-[0.4em] text-bronze">Welcome to Eyecojic</p>
-            <h2 className="font-serif text-3xl font-light leading-snug text-umber md:text-4xl">
-              The science of <em className="italic text-bronze">beautiful eyes.</em>
+            <h2 className="font-serif text-3xl font-bold leading-snug text-umber md:text-4xl">
+              A Legacy Of Eye Care.
             </h2>
-          </div>
-          <p className="text-sm font-light leading-relaxed text-smoke self-center">
-            Eyecojic under eye care is from the house of R'Keon Life Sciences. Formulated after intensive research and development with a team of specialists and scientists, Eyecojic contains all-natural ingredients like kojic acid and Vitamin E. Our products deliver all the performance but none of the toxins — working with your under-eye skin to provide visible, proven, beautiful results for dark circles.
-          </p>
-        </div>
-
-        {/* ── VALUES CARDS ── */}
-        <div className="about-values mb-16 grid gap-6 grid-cols-1 md:grid-cols-3">
-          {VALUES.map((v) => (
-            <div key={v.title} className="about-value rounded-xl border border-umber/10 bg-[#fdf6f0] p-8">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-bronze/10 font-serif text-xl font-light text-bronze">
-                {String(VALUES.indexOf(v) + 1).padStart(2, '0')}
-              </div>
-              <p className="mt-4 font-sans text-lg font-semibold text-umber">{v.title}</p>
-              <p className="mt-2 text-sm font-light leading-relaxed text-smoke">{v.body}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* ── ABOUT RLS ── */}
-        <div className="about-reveal mb-16 grid gap-10 border-t border-umber/10 pt-16 grid-cols-1 md:grid-cols-2 md:gap-20">
-          <div>
-            <p className="mb-3 text-[11px] uppercase tracking-[0.4em] text-bronze">About Us</p>
-            <h2 className="font-serif text-3xl font-light leading-snug text-umber md:text-4xl">
-              A legacy of <em className="italic text-bronze">eye care.</em>
-            </h2>
-            <div className="mt-8 grid grid-cols-2 gap-6">
+            <div className="mt-8 grid grid-cols-2 gap-5">
               {[['1973', 'Founded'], ['250+', 'Employees'], ['Pan-India', 'Presence'], ['2 Offices', 'Prayagraj & Noida']].map(([stat, label]) => (
-                <div key={label} className="rounded-lg bg-cream p-5 text-center">
-                  <p className="font-serif text-2xl font-light text-bronze">{stat}</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-smoke">{label}</p>
+                <div key={label} className="rounded-lg border border-umber/10 p-5 text-center">
+                  <p className="font-serif text-3xl font-light text-bronze">{stat}</p>
+                  <p className="mt-1 text-sm font-semibold uppercase tracking-widest text-umber/50">{label}</p>
                 </div>
               ))}
             </div>
           </div>
-          <div className="self-center space-y-4">
-            <p className="text-sm font-light leading-relaxed text-smoke">
-              RLS is a trusted indigenous name in the ophthalmic industry of India, committed to preserving and restoring the health of millions through high quality, accessible and affordable products. Started in 1973, RLS has a strong pan-India presence with more than 250 employees, with its Head Office in Prayagraj and Corporate Office in Noida, Uttar Pradesh.
+          <div className="self-center space-y-4 text-base font-light leading-relaxed text-umber/70">
+            <p>
+              RLS is a trusted indigenous name in the ophthalmic industry of India, committed to preserving and restoring the health of millions by providing a wide range of high quality, accessible and affordable products.
             </p>
-            <p className="text-sm font-light leading-relaxed text-smoke">
-              We are an ambitious and fast-growing ophthalmology player commercializing a wide portfolio of products. Our promise is to deliver high-quality products and spread innovation and advancement towards better eye health. RLS fosters a unique network enabling ophthalmologists at clinics, hospitals and medical centres to provide patients with the highest quality of eye care.
+            <p>
+              RLS was started in the year 1973 and has a strong pan-India presence. RLS has more than 250 employees with its Head Office at Prayagraj (Uttar Pradesh, India) and Corporate Office in Noida (Uttar Pradesh).
+            </p>
+            <p>
+              We are an ambitious and fast-growing ophthalmology player, commercializing a wide portfolio of products. Our promise is to deliver high-quality products and to spread innovation, knowledge, and advancement towards better EYE health. RLS fosters a unique network in the ophthalmology space which enables ophthalmologists at clinics, hospitals, and medical centres to provide patients with the highest quality of eye care.
             </p>
           </div>
         </div>
 
-        {/* ── REVIEWS ── */}
-        <Reviews />
+        {/* 2. SCIENCE */}
+        <div className="about-reveal mb-14 border-t border-umber/10 pt-14">
+          <h2 className="font-serif text-3xl font-bold leading-snug text-umber md:text-4xl mb-8 text-center">
+            The Science Of Beautiful Eyes.
+          </h2>
+          <div className="grid grid-cols-1 gap-5 text-base font-light leading-relaxed text-umber/70 md:grid-cols-2 md:gap-10">
+            <div className="space-y-4">
+              <p>
+                Eyecojic under eye care is from the house of R'Keon Life Sciences. Eyecojic has been formulated after intensive research and development with a team of specialists &amp; scientists/experts dealing with eye issues.
+              </p>
+              <p>
+                Eyecojic is the result of RLS's conscious decision to diversify its product range from pure ophthalmic products into other allied eye-related products. Eyecojic contains all-natural ingredients like kojic acid and Vitamin E.
+              </p>
+            </div>
+            <div className="space-y-4">
+              <p>
+                Experience the power of nature's purest solutions with exceptional purity and feel the extraordinary results. Our products exuberate all of the performance but none of the toxins and effectively work with your under eye, not against it, to provide visible, proven, beautiful results for every dark circle.
+              </p>
+              <p>
+                These custom-made blends optimize your skin's ability to strengthen and repair itself, working in total synergy with the body.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* 3. HERO — Welcome + CTA */}
+        <div className="about-reveal mb-14 grid grid-cols-1 items-center gap-10 border-t border-umber/10 pt-14 md:grid-cols-2 md:gap-16">
+          <div>
+            <h1 className="font-serif text-4xl font-bold leading-tight text-umber md:text-5xl lg:text-6xl">
+              Welcome To The World<br />
+              <span className="text-[#C40F4A]">Of Eyecojic.</span>
+            </h1>
+            <p className="mt-6 max-w-md text-base font-light leading-relaxed text-umber/70">
+              Eyecojic under eye care from the house of R'Keon Life Sciences, bringing nature's purest solutions to your daily eye care routine.
+            </p>
+            <Link
+              to="/products"
+              className="mt-8 inline-flex items-center gap-3 bg-bronze px-8 py-3.5 text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-umber"
+            >
+              Explore Products
+            </Link>
+          </div>
+          <div className="overflow-hidden rounded-2xl border border-umber/10 bg-white">
+            <img
+              src="/images/about.png"
+              alt="Eyecojic Under Eye Gel"
+              className="h-64 w-full object-contain p-8 md:h-96"
+            />
+          </div>
+        </div>
 
       </div>
     </section>

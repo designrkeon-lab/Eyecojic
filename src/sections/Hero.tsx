@@ -2,43 +2,45 @@
 import { Link } from 'react-router'
 import { gsap, ScrollTrigger } from '../hooks/useSmoothScroll'
 
+const BADGES = [
+  'Kojic Acid Formula',
+  'Non-Sticky Gel',
+  'Paraben Free',
+  'Dermatologist Tested',
+]
+
+function Stars({ rating }: { rating: number }) {
+  return (
+    <div className="flex items-center gap-0.5">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <svg
+          key={i}
+          className={`h-4 w-4 ${i < Math.floor(rating) ? 'text-bronze' : i < rating ? 'text-bronze/50' : 'text-umber/20'}`}
+          fill="currentColor"
+          viewBox="0 0 20 20"
+        >
+          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+        </svg>
+      ))}
+    </div>
+  )
+}
+
 export default function Hero() {
   const root = useRef<HTMLElement>(null)
-  const videoRef = useRef<HTMLVideoElement>(null)
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.hero-line-inner', {
-        yPercent: 110,
-        duration: 1.4,
-        ease: 'power4.out',
-        stagger: 0.12,
-        delay: 0.2,
-      })
       gsap.from('.hero-fade', {
         autoAlpha: 0,
         y: 20,
-        duration: 1.1,
+        duration: 1,
         ease: 'power3.out',
         stagger: 0.1,
-        delay: 0.85,
+        delay: 0.2,
       })
       ScrollTrigger.refresh()
     }, root)
-
-    // Fade video in only once it can play — prevents the poster/glitch flash
-    const video = videoRef.current
-    if (video) {
-      video.style.opacity = '0'
-      const handleCanPlay = () => {
-        video.style.transition = 'opacity 0.4s ease'
-        video.style.opacity = '1'
-      }
-      video.addEventListener('canplay', handleCanPlay, { once: true })
-      // If already ready (cached), trigger immediately
-      if (video.readyState >= 3) handleCanPlay()
-    }
-
     return () => ctx.revert()
   }, [])
 
@@ -46,54 +48,69 @@ export default function Hero() {
     <section
       id="top"
       ref={root}
-      className="relative min-h-[70vh] overflow-hidden md:min-h-screen"
+      className="w-full overflow-hidden bg-white pt-20 md:pt-24"
     >
-      {/* ── FULL BG VIDEO ── */}
-      <video
-        ref={videoRef}
-        src="/images/Woman_applying_under-eye_cream_1ad3a126.mp4"
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        className="absolute inset-0 h-full w-full object-cover object-top"
-      />
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-5 md:grid-cols-2 md:gap-10 md:px-10">
 
-      {/* ── DARK OVERLAY ── */}
-      <div className="absolute inset-0 bg-umber/40" />
+        {/* ── LEFT: TEXT ── */}
+        <div className="flex flex-col items-center py-8 text-center md:items-start md:py-14 md:text-left">
 
-      {/* ── CONTENT CENTERED ── */}
-      <div className="relative z-10 flex min-h-[70vh] flex-col items-center justify-center px-4 pt-20 pb-12 text-center md:min-h-screen md:px-14">
+          {/* heading */}
+          <h1 className="hero-fade font-serif text-4xl font-bold leading-[1.15] text-umber md:text-5xl lg:text-6xl">
+            <strong>Bright, Rested Eyes</strong>
+            <br />
+            <strong className="text-[#C40F4A]">Every Day.</strong>
+          </h1>
 
-        {/* eyebrow tag */}
-        <p className="hero-fade mb-6 flex items-center gap-3 text-[10px] uppercase tracking-[0.35em] text-ivory">
-          <span className="h-px w-10 bg-ivory/40" />
-          Under-Eye Care
-          <span className="h-px w-10 bg-ivory/40" />
-        </p>
+          {/* subtext */}
+          <p className="hero-fade mt-5 max-w-sm text-base leading-relaxed text-umber/60">
+            Eyecojic Under Eye Gel is formulated with 2% Kojic Acid and Vitamin E to visibly reduce dark circles and refresh the delicate under-eye area.
+          </p>
 
-        {/* heading */}
-        <h1 className="font-serif text-2xl font-light leading-[1.05] text-ivory md:text-5xl lg:text-7xl">
-          <span className="block overflow-hidden">
-            <span className="hero-line-inner block">Every glance deserves <em className="italic text-sand">a little care.</em></span>
-          </span>
-        </h1>
+          {/* CTAs */}
+          <div className="hero-fade mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start">
+            <Link
+              to="/products"
+              className="bg-bronze px-7 py-3 text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-umber"
+            >
+              Shop Now
+            </Link>
+            <Link
+              to="/about"
+              className="border border-umber/25 px-7 py-3 text-sm font-semibold uppercase tracking-widest text-umber transition-colors hover:border-bronze hover:text-bronze"
+            >
+              Learn More
+            </Link>
+          </div>
 
-        {/* subtext */}
-        <p className="hero-fade mt-6 max-w-md text-sm leading-relaxed text-ivory">
-          Eyecojic Under Eye Cream reduces dark circles, brightens the under-eye area, and helps prevent fine lines.
-        </p>
+          {/* feature bullets */}
+          <div className="hero-fade mt-7 grid grid-cols-2 gap-x-8 gap-y-2">
+            {BADGES.map((b) => (
+              <div key={b} className="flex items-center gap-2 text-sm text-umber/70">
+                <span className="h-1.5 w-1.5 rounded-full bg-bronze" />
+                {b}
+              </div>
+            ))}
+          </div>
 
-        {/* CTA */}
-        <div className="hero-fade mt-10">
-          <Link
-            to="/products"
-            className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-bronze px-10 py-4 text-[11px] uppercase tracking-[0.3em] text-ivory transition-colors duration-500 hover:bg-bronze sm:w-auto"
-          >
-            Shop Now
-            <span>→</span>
-          </Link>
+          {/* rating */}
+          <div className="hero-fade mt-7 flex items-center gap-3">
+            <Stars rating={4.8} />
+            <p className="text-sm text-umber/60">
+              <span className="font-semibold text-umber">4.8/5</span> (1 Lakh+ Happy Customers)
+            </p>
+          </div>
+
+        </div>
+
+        {/* ── RIGHT: IMAGE ── */}
+        <div className="relative flex justify-center bg-white pb-6 md:pb-0 md:-mt-20">
+          <img
+            src="/images/hero.png"
+            alt="Eyecojic Under Eye Gel"
+            className="h-auto w-full max-w-[280px] object-contain object-bottom md:max-w-full"
+            style={{ backgroundColor: 'white', mixBlendMode: 'multiply' }}
+          />
         </div>
 
       </div>

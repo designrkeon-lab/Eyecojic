@@ -1,7 +1,8 @@
 import Hero from '../sections/Hero'
-import TrustBanner from '../sections/TrustBanner'
-import Manifesto from '../sections/Manifesto'
-import Ingredients from '../sections/Ingredients'
+import WhyEyes from '../sections/WhyEyes'
+import Solution from '../sections/Solution'
+import Difference from '../sections/Difference'
+import ShopSection from '../sections/ShopSection'
 import Ritual from '../sections/Ritual'
 import Reviews from '../sections/Reviews'
 import FAQ from '../sections/FAQ'
@@ -10,10 +11,11 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <TrustBanner />
-      <Manifesto />
-      <Ingredients />
+      <WhyEyes />
+      <Solution />
+      <Difference />
       <Ritual />
+      <ShopSection />
       <Reviews />
       <FAQ />
     </>

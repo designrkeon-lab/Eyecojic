@@ -54,21 +54,18 @@ export default function FAQ() {
   }, [])
 
   return (
-    <section ref={root} className="relative bg-[#fdf6f0] py-12 md:py-20">
+    <section ref={root} className="relative bg-white py-8 md:py-12">
       <div className="mx-auto max-w-7xl px-6 md:px-10">
-        <div className="grid grid-cols-1 gap-16 md:grid-cols-[0.8fr_1.2fr] md:items-start">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-[0.8fr_1.2fr] md:items-start">
 
-          {/* left ,  header */}
+          {/* left — header */}
           <div className="faq-header pt-0 md:sticky md:top-32 md:pt-8">
-            <p className="mb-4 text-[11px] uppercase tracking-[0.4em] text-bronze">
-              Got questions?
-            </p>
-            <h2 className="font-serif text-2xl font-light leading-snug md:text-5xl">
-              Frequently asked <em className="italic text-bronze">questions.</em>
+            <h2 className="font-serif text-3xl font-bold leading-snug md:text-4xl text-umber">
+              <strong>Frequently Asked Questions.</strong>
             </h2>
           </div>
 
-          {/* right ,  faq list */}
+          {/* right — faq list */}
           <div className="faq-list divide-y divide-umber/10 border-y border-umber/10">
             {FAQS.map((f, i) => (
               <div key={i} className="faq-item">
@@ -77,7 +74,7 @@ export default function FAQ() {
                   className="flex w-full items-center justify-between gap-6 py-5 text-left"
                   aria-expanded={open === i}
                 >
-                  <span className="text-sm font-medium leading-snug text-umber md:text-base">
+                  <span className="text-base font-medium leading-snug text-umber">
                     {f.q}
                   </span>
                   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-bronze/50 text-bronze transition-all duration-300 ${open === i ? 'rotate-180 bg-bronze text-ivory' : ''}`}>
@@ -87,7 +84,7 @@ export default function FAQ() {
                   </span>
                 </button>
                 {open === i && (
-                  <p className="pb-5 text-sm font-light leading-relaxed text-smoke">
+                  <p className="pb-5 text-base font-light leading-relaxed text-umber/80">
                     {f.a}
                   </p>
                 )}

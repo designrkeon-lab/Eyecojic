@@ -47,8 +47,8 @@ export default function Nav() {
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-700 ${
           scrolled
-            ? 'border-b border-umber/10 bg-ivory/95 py-4 backdrop-blur-md'
-            : 'bg-ivory py-7'
+            ? 'border-b border-umber/10 bg-white/95 py-4 backdrop-blur-md'
+            : 'bg-white py-7'
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 md:px-10">
@@ -70,6 +70,19 @@ export default function Nav() {
           </nav>
 
           <div className="flex items-center gap-3">
+            {/* buy now */}
+            <button
+              onClick={openCart}
+              className="relative shrink-0 border border-bronze/60 px-3 py-1.5 text-[11px] uppercase tracking-[0.3em] transition-all duration-500 hover:bg-bronze hover:text-ivory md:px-5 md:py-2"
+            >
+              Buy Now
+              {count > 0 && (
+                <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-bronze text-[10px] tracking-normal text-ivory">
+                  {count}
+                </span>
+              )}
+            </button>
+
             {/* profile icon */}
             <button
               onClick={() => setAccountOpen((v) => !v)}
@@ -79,19 +92,6 @@ export default function Nav() {
               <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
               </svg>
-            </button>
-
-            {/* cart */}
-            <button
-              onClick={openCart}
-              className="relative shrink-0 border border-bronze/60 px-3 py-1.5 text-[11px] uppercase tracking-[0.3em] transition-all duration-500 hover:bg-bronze hover:text-ivory md:px-5 md:py-2"
-            >
-              Cart
-              {count > 0 && (
-                <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-bronze text-[10px] tracking-normal text-ivory">
-                  {count}
-                </span>
-              )}
             </button>
 
             {/* hamburger — mobile only */}
@@ -110,7 +110,7 @@ export default function Nav() {
 
       {/* mobile fullscreen menu overlay */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-[70] flex flex-col bg-ivory lg:hidden">
+        <div className="fixed inset-0 z-[70] flex flex-col bg-white lg:hidden">
           <div className="flex items-center justify-between px-6 py-5">
             <Link to="/" onClick={() => setMobileMenuOpen(false)} aria-label="Eyecojic home">
               <img src="/images/Eyecojic logo final.png" alt="Eyecojic" className="h-12 w-auto object-contain" />
@@ -143,7 +143,7 @@ export default function Nav() {
       {/* account panel overlay */}
       {accountOpen && (
         <div className="fixed inset-0 z-[60] flex items-start justify-end bg-umber/30 pt-20 backdrop-blur-sm">
-          <div ref={panelRef} className="mr-6 w-full max-w-2xl rounded bg-ivory p-8 shadow-2xl md:mr-10">
+          <div ref={panelRef} className="mr-6 w-full max-w-2xl rounded bg-white p-8 shadow-2xl md:mr-10">
             <h2 className="mb-6 font-sans text-2xl font-semibold text-umber">My account</h2>
 
             {/* tabs */}
