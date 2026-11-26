@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@plugin "tailwindcss-animate";
+
+@theme {
+  --font-family-serif: "Cormorant Garamond", Georgia, serif;
+  --font-family-sans: Inter, system-ui, sans-serif;
+
+  --color-ivory: #F5F0E8;
+  --color-cream: #FFE5E9;
+  --color-sand: #F0A7B3;
+  --color-linen: #FFE5E9;
+  --color-bronze: #EF6077;
+  --color-golddeep: #D94F68;
+  --color-umber: #1E293B;
+  --color-smoke: #1E293B;
+
+  --radius: 0.25rem;
+
+  --color-background: hsl(0 0% 100%);
+  --color-foreground: hsl(215 28% 17%);
+  --color-primary: hsl(351 82% 66%);
+  --color-primary-foreground: hsl(0 0% 100%);
+  --color-secondary: hsl(351 100% 95%);
+  --color-secondary-foreground: hsl(215 28% 17%);
+  --color-muted: hsl(351 100% 95%);
+  --color-muted-foreground: hsl(215 19% 35%);
+  --color-accent: hsl(351 82% 66%);
+  --color-accent-foreground: hsl(0 0% 100%);
+  --color-destructive: hsl(0 84.2% 60.2%);
+  --color-border: hsl(351 40% 88%);
+  --color-input: hsl(351 40% 88%);
+  --color-ring: hsl(351 82% 66%);
+}
+
+@keyframes accordion-down {
+  from { height: 0; }
+  to { height: var(--radix-accordion-content-height); }
+}
+@keyframes accordion-up {
+  from { height: var(--radix-accordion-content-height); }
+  to { height: 0; }
+}
+@keyframes grain-shift {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-4%, 3%); }
+  40% { transform: translate(3%, -4%); }
+  60% { transform: translate(-2%, -3%); }
+  80% { transform: translate(4%, 2%); }
+}
+@keyframes marquee-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+html {
+  scroll-behavior: auto;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  background-color: white;
+  color: #1E293B;
+  font-family: Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: #C40F4A;
+  color: #ffffff;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-shift 9s steps(6) infinite;
+}
+
+.vertical-text {
+  writing-mode: vertical-rl;
+}
+
+.animate-marquee {
+  animation: marquee-x 36s linear infinite;
+}

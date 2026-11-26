@@ -3,103 +3,117 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useMemo,
   useState,
   type ReactNode,
 } from 'react'
-import { PRODUCTS, type Product } from '../data/products'
+import {
+  cartCreate,
+  cartLinesAdd,
+  cartLinesUpdate,
+  cartLinesRemove,
+  cartGet,
+  type ShopifyCart,
+  type ShopifyCartLine,
+} from '../lib/shopify'
 
-export type CartLine = { slug: string; qty: number }
+const CART_ID_KEY = 'eyecojic-cart-id'
 
 type CartContextValue = {
-  lines: CartLine[]
+  cart: ShopifyCart | null
+  lines: ShopifyCartLine[]
   count: number
   subtotal: number
   isOpen: boolean
+  loading: boolean
   openCart: () => void
   closeCart: () => void
-  add: (slug: string, qty?: number) => void
-  setQty: (slug: string, qty: number) => void
-  remove: (slug: string) => void
-  productOf: (slug: string) => Product | undefined
+  add: (variantId: string, qty?: number) => Promise<void>
+  updateQty: (lineId: string, qty: number) => Promise<void>
+  removeLine: (lineId: string) => Promise<void>
+  checkout: () => void
+  // kept for backward compat with old components that call add(slug)
+  setQty: (lineId: string, qty: number) => Promise<void>
+  remove: (lineId: string) => Promise<void>
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
-const STORAGE_KEY = 'lalumiere-cart'
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [lines, setLines] = useState<CartLine[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      return raw ? (JSON.parse(raw) as CartLine[]) : []
-    } catch {
-      return []
-    }
-  })
+  const [cart, setCart] = useState<ShopifyCart | null>(null)
+  const [loading, setLoading] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(lines))
-    } catch {
-      /* private mode */
-    }
-  }, [lines])
-
-  const add = useCallback((slug: string, qty = 1) => {
-    setLines((prev) => {
-      const found = prev.find((l) => l.slug === slug)
-      if (found) {
-        return prev.map((l) => (l.slug === slug ? { ...l, qty: l.qty + qty } : l))
-      }
-      return [...prev, { slug, qty }]
-    })
-    setIsOpen(true)
+    const id = localStorage.getItem(CART_ID_KEY)
+    if (!id) return
+    cartGet(id).then(c => {
+      if (c) { setCart(c) }
+      else { localStorage.removeItem(CART_ID_KEY) }
+    }).catch(() => localStorage.removeItem(CART_ID_KEY))
   }, [])
 
-  const setQty = useCallback((slug: string, qty: number) => {
-    setLines((prev) =>
-      qty <= 0
-        ? prev.filter((l) => l.slug !== slug)
-        : prev.map((l) => (l.slug === slug ? { ...l, qty } : l))
-    )
-  }, [])
-
-  const remove = useCallback((slug: string) => {
-    setLines((prev) => prev.filter((l) => l.slug !== slug))
-  }, [])
-
-  const productOf = useCallback(
-    (slug: string) => PRODUCTS.find((p) => p.slug === slug),
-    []
-  )
-
-  const { count, subtotal } = useMemo(() => {
-    let c = 0
-    let s = 0
-    for (const l of lines) {
-      const p = PRODUCTS.find((x) => x.slug === l.slug)
-      if (!p) continue
-      c += l.qty
-      s += l.qty * p.price
-    }
-    return { count: c, subtotal: s }
-  }, [lines])
-
-  const value: CartContextValue = {
-    lines,
-    count,
-    subtotal,
-    isOpen,
-    openCart: () => setIsOpen(true),
-    closeCart: () => setIsOpen(false),
-    add,
-    setQty,
-    remove,
-    productOf,
+  const save = (c: ShopifyCart) => {
+    setCart(c)
+    localStorage.setItem(CART_ID_KEY, c.id)
   }
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>
+  const add = useCallback(async (variantId: string, qty = 1) => {
+    setLoading(true)
+    try {
+      const id = localStorage.getItem(CART_ID_KEY)
+      let updated: ShopifyCart
+      if (id) {
+        try { updated = await cartLinesAdd(id, [{ merchandiseId: variantId, quantity: qty }]) }
+        catch { localStorage.removeItem(CART_ID_KEY); updated = await cartCreate([{ merchandiseId: variantId, quantity: qty }]) }
+      } else {
+        updated = await cartCreate([{ merchandiseId: variantId, quantity: qty }])
+      }
+      save(updated)
+      setIsOpen(true)
+    } catch (e) { console.error('Cart add error:', e) }
+    finally { setLoading(false) }
+  }, [])
+
+  const updateQty = useCallback(async (lineId: string, qty: number) => {
+    const id = localStorage.getItem(CART_ID_KEY)
+    if (!id) return
+    setLoading(true)
+    try {
+      const updated = qty <= 0
+        ? await cartLinesRemove(id, [lineId])
+        : await cartLinesUpdate(id, [{ id: lineId, quantity: qty }])
+      save(updated)
+    } finally { setLoading(false) }
+  }, [])
+
+  const removeLine = useCallback(async (lineId: string) => {
+    const id = localStorage.getItem(CART_ID_KEY)
+    if (!id) return
+    setLoading(true)
+    try { save(await cartLinesRemove(id, [lineId])) }
+    finally { setLoading(false) }
+  }, [])
+
+  const checkout = useCallback(() => {
+    if (cart?.checkoutUrl) window.location.href = cart.checkoutUrl
+  }, [cart])
+
+  const lines = cart?.lines?.nodes ?? []
+  const count = cart?.totalQuantity ?? 0
+  const subtotal = parseFloat(cart?.cost?.subtotalAmount?.amount ?? '0')
+
+  return (
+    <CartContext.Provider value={{
+      cart, lines, count, subtotal, isOpen, loading,
+      openCart: () => setIsOpen(true),
+      closeCart: () => setIsOpen(false),
+      add, updateQty, removeLine, checkout,
+      setQty: updateQty,
+      remove: removeLine,
+    }}>
+      {children}
+    </CartContext.Provider>
+  )
 }
 
 export function useCart() {

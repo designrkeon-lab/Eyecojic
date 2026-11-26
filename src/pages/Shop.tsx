@@ -1,14 +1,16 @@
-﻿import { useLayoutEffect, useRef, useState } from 'react'
+﻿import { useLayoutEffect, useRef, useState, useEffect } from 'react'
 import { gsap } from '../hooks/useSmoothScroll'
 import { useCart } from '../context/CartContext'
-import { formatPrice } from '../data/products'
+import { getProductByHandle } from '../lib/shopify'
 import Reviews from '../sections/Reviews'
+
+const HANDLE = 'eyecojic-under-eye-gel'
 
 const FAQS = [
   { q: 'Where can I buy Eyecojic?', a: 'Eyecojic is available on Eyecojic.com, Amazon, Flipkart, and Myntra.' },
   { q: 'How do I know if the product I buy on Amazon is authentic?', a: 'Always purchase from the official Eyecojic store listed on Amazon, Flipkart or Myntra. Look for the verified seller badge.' },
-  { q: 'How did the Eyecojic brand begin?', a: "Eyecojic was created by R'Keon Life Sciences (RLS), a trusted name in ophthalmic care since 1973, as part of their expansion into allied eye-related skincare products." },
-  { q: 'What is the best treatment for under eye dark circles?', a: 'Consistent use of Eyecojic Under Eye Gel with 2% Kojic Acid and Vitamin E, applied morning and evening, is an effective and gentle daily treatment for dark circles.' },
+  { q: "How did the Eyecojic brand begin?", a: "Eyecojic was created by R'Keon Life Sciences (RLS), a trusted name in ophthalmic care since 1973." },
+  { q: 'What is the best treatment for under eye dark circles?', a: 'Consistent use of Eyecojic Under Eye Gel with 2% Kojic Acid and Vitamin E, applied morning and evening.' },
 ]
 
 const MARKETPLACES = [
@@ -17,69 +19,83 @@ const MARKETPLACES = [
   { name: 'Myntra', logo: '/images/myntra.png' },
 ]
 
-const SIZES = [
-  { label: '15 G', slug: 'Eyecojic-under-eye-gel', price: 349, originalPrice: 499 },
-  { label: '30 G', slug: 'Eyecojic-daily-care', price: 599, originalPrice: 849 },
-  { label: '45 G', slug: 'Eyecojic-care-set', price: 849, originalPrice: 1199 },
-]
+type Variant = {
+  id: string
+  title: string
+  availableForSale: boolean
+  price: { amount: string }
+  compareAtPrice: { amount: string } | null
+}
 
-function SizeSelector({ add }: { add: (slug: string, qty?: number) => void }) {
+function SizeSelector({ variants }: { variants: Variant[] }) {
   const [selected, setSelected] = useState(0)
-  const current = SIZES[selected]
+  const [adding, setAdding] = useState(false)
+  const { add } = useCart()
+  const current = variants[selected]
+
+  const handleBuyNow = async () => {
+    if (!current || !current.availableForSale) return
+    setAdding(true)
+    try { await add(current.id) }
+    finally { setAdding(false) }
+  }
+
+  if (!variants.length) return (
+    <div className="animate-pulse h-24 rounded-lg bg-umber/5" />
+  )
 
   return (
     <div className="space-y-4">
       <p className="text-xs font-semibold uppercase tracking-widest text-bronze">Choose Size</p>
-
-      {/* size pills */}
       <div className="flex flex-wrap gap-3">
-        {SIZES.map((s, i) => (
+        {variants.map((v, i) => (
           <button
-            key={s.label}
+            key={v.id}
             onClick={() => setSelected(i)}
+            disabled={!v.availableForSale}
             className={`rounded-lg border px-5 py-2.5 text-sm font-semibold transition-colors ${
-              selected === i
-                ? 'border-bronze bg-bronze text-white'
-                : 'border-umber/20 text-umber hover:border-bronze hover:text-bronze'
-            }`}
+              selected === i ? 'border-bronze bg-bronze text-white' : 'border-umber/20 text-umber hover:border-bronze hover:text-bronze'
+            } ${!v.availableForSale ? 'opacity-40 cursor-not-allowed' : ''}`}
           >
-            {s.label}
+            {v.title} {!v.availableForSale && '(Out of stock)'}
           </button>
         ))}
       </div>
-
-      {/* price + buy now */}
-      <div className="flex items-center gap-4 pt-1">
-        <div className="flex items-baseline gap-2">
-          <span className="font-serif text-2xl font-bold text-umber">{formatPrice(current.price)}</span>
-          <span className="text-sm text-umber/40 line-through">{formatPrice(current.originalPrice)}</span>
+      {current && (
+        <div className="flex items-center gap-4 pt-1">
+          <div className="flex items-baseline gap-2">
+            <span className="font-serif text-2xl font-bold text-umber">₹{parseFloat(current.price.amount).toFixed(2)}</span>
+            {current.compareAtPrice && (
+              <span className="text-sm text-umber/40 line-through">₹{parseFloat(current.compareAtPrice.amount).toFixed(2)}</span>
+            )}
+          </div>
+          <button
+            onClick={handleBuyNow}
+            disabled={adding || !current.availableForSale}
+            className="bg-bronze px-8 py-3 text-sm font-semibold uppercase tracking-widest text-white hover:bg-umber disabled:opacity-50"
+          >
+            {adding ? 'Adding…' : current.availableForSale ? 'Buy Now' : 'Out Of Stock'}
+          </button>
         </div>
-        <button
-          onClick={() => add(current.slug)}
-          className="bg-bronze px-8 py-3 text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-umber"
-        >
-          Buy Now
-        </button>
-      </div>
+      )}
     </div>
   )
 }
 
 export default function Shop() {
   const root = useRef<HTMLElement>(null)
-  const { add } = useCart()
+  const [variants, setVariants] = useState<Variant[]>([])
   const [openFaq, setOpenFaq] = useState<number | null>(null)
+
+  useEffect(() => {
+    getProductByHandle(HANDLE)
+      .then(p => { if (p?.variants?.nodes) setVariants(p.variants.nodes as Variant[]) })
+      .catch(console.error)
+  }, [])
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.shop-fade', {
-        autoAlpha: 0,
-        y: 24,
-        duration: 1,
-        ease: 'power3.out',
-        stagger: 0.1,
-        delay: 0.2,
-      })
+      gsap.from('.shop-fade', { autoAlpha: 0, y: 24, duration: 1, ease: 'power3.out', stagger: 0.1, delay: 0.2 })
     }, root)
     return () => ctx.revert()
   }, [])
@@ -88,7 +104,6 @@ export default function Shop() {
     <section ref={root} className="pb-16 pt-28 md:pt-40">
       <div className="mx-auto max-w-6xl px-5 md:px-10">
 
-        {/* header */}
         <div className="shop-fade mb-10 text-center">
           <h1 className="font-serif text-3xl font-bold leading-tight text-umber md:text-4xl lg:text-5xl">
             <strong>Gentle Care For Brighter Eyes.</strong>
@@ -96,68 +111,44 @@ export default function Shop() {
           <p className="mt-3 text-base font-light text-umber/60">Choose the perfect package for your eye care routine.</p>
         </div>
 
-        {/* product description */}
+        {/* product block */}
         <div className="shop-fade grid grid-cols-1 gap-10 border-t border-umber/10 pt-10 lg:grid-cols-2 lg:gap-16">
-
-          {/* image */}
           <div className="flex items-center justify-center rounded-2xl bg-[#fce9ed] p-10">
-            <img
-              src="/images/product.png"
-              alt="Eyecojic Under Eye Gel"
-              className="h-auto w-full max-w-xs object-contain"
-            />
+            <img src="/images/product.png" alt="Eyecojic Under Eye Gel" className="h-auto w-full max-w-xs object-contain" />
           </div>
-
-          {/* info */}
           <div className="flex flex-col justify-center">
             <span className="mb-3 inline-block border border-bronze/40 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-bronze">Featured Product</span>
             <h2 className="font-serif text-2xl font-bold leading-snug text-umber md:text-3xl">
               Eyecojic Under Eye Gel for Reducing Dark Circles With 2% Kojic Acid
             </h2>
-
             <div className="mt-6 space-y-5">
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-bronze">Product Highlights</p>
-                <p className="text-base font-light leading-relaxed text-umber/70">
-                  Specially formulated to reduce dark circles and nourish the delicate skin under your eyes. It brightens the under-eye area, improves skin tone, and helps minimize fine lines, leaving your skin looking fresh, smooth and revitalized.
-                </p>
+                <p className="text-base font-light leading-relaxed text-umber/70">Specially formulated to reduce dark circles and nourish the delicate skin under your eyes.</p>
               </div>
-
               <div className="border-t border-umber/10 pt-4">
                 <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-bronze">Ingredients</p>
                 <ul className="space-y-2">
-                  <li className="flex items-start gap-3 text-base font-light text-umber/70">
-                    <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-bronze" />
-                    <span><strong className="font-semibold text-umber">2% Kojic Acid</strong> helps lighten dark circles and brighten the under-eye area</span>
-                  </li>
-                  <li className="flex items-start gap-3 text-base font-light text-umber/70">
-                    <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-bronze" />
-                    <span><strong className="font-semibold text-umber">Vitamin E</strong> provides antioxidant protection and nourishes the skin</span>
-                  </li>
+                  <li className="flex items-start gap-3 text-base font-light text-umber/70"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-bronze" /><span><strong className="font-semibold text-umber">2% Kojic Acid</strong> helps lighten dark circles and brighten the under-eye area</span></li>
+                  <li className="flex items-start gap-3 text-base font-light text-umber/70"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-bronze" /><span><strong className="font-semibold text-umber">Vitamin E</strong> provides antioxidant protection and nourishes the skin</span></li>
                 </ul>
               </div>
-
               <div className="border-t border-umber/10 pt-4">
                 <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-bronze">Key Benefits</p>
                 <ul className="space-y-2">
                   {['Reduces appearance of dark circles', 'Brightens and deeply nourishes the under-eye area', 'Lightweight, soothing, and effective formula'].map(b => (
-                    <li key={b} className="flex items-start gap-3 text-base font-light text-umber/70">
-                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-bronze" />
-                      {b}
-                    </li>
+                    <li key={b} className="flex items-start gap-3 text-base font-light text-umber/70"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-bronze" />{b}</li>
                   ))}
                 </ul>
               </div>
-
-              {/* size selector + buy now */}
               <div className="border-t border-umber/10 pt-4">
-                <SizeSelector add={add} />
+                <SizeSelector variants={variants} />
               </div>
             </div>
           </div>
         </div>
 
-        {/* marketplace with logos */}
+        {/* marketplace */}
         <div className="shop-fade mt-14 flex flex-col items-center gap-5 rounded-2xl border border-umber/10 p-8 text-center md:flex-row md:justify-between md:text-left">
           <div>
             <p className="text-lg font-semibold text-umber">Also Available On</p>
@@ -165,33 +156,25 @@ export default function Shop() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-6">
             {MARKETPLACES.map(m => (
-              <a key={m.name} href="#" className="flex items-center justify-center rounded-lg border border-umber/15 px-5 py-3 transition-colors hover:border-bronze hover:shadow-sm">
+              <a key={m.name} href="#" className="flex items-center justify-center rounded-lg border border-umber/15 px-5 py-3 hover:border-bronze hover:shadow-sm">
                 <img src={m.logo} alt={m.name} className="h-6 w-auto object-contain" />
               </a>
             ))}
           </div>
         </div>
 
-        {/* Reviews */}
         <Reviews />
 
         {/* FAQs */}
         <div className="shop-fade mt-14 border-t border-umber/10 pt-10">
-          <h2 className="mb-8 font-serif text-3xl font-bold text-umber md:text-4xl lg:text-5xl">
-            <strong>Frequently Asked Questions.</strong>
-          </h2>
+          <h2 className="mb-8 font-serif text-3xl font-bold text-umber md:text-4xl lg:text-5xl"><strong>Frequently Asked Questions.</strong></h2>
           <div className="divide-y divide-umber/10 border-y border-umber/10">
             {FAQS.map((f, i) => (
               <div key={i}>
-                <button
-                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="flex w-full items-center justify-between gap-6 py-5 text-left"
-                >
+                <button onClick={() => setOpenFaq(openFaq === i ? null : i)} className="flex w-full items-center justify-between gap-6 py-5 text-left">
                   <span className="text-base font-medium text-umber">{f.q}</span>
                   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-bronze/50 text-bronze transition-all duration-300 ${openFaq === i ? 'rotate-180 bg-bronze text-white' : ''}`}>
-                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
+                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
                   </span>
                 </button>
                 {openFaq === i && <p className="pb-5 text-base font-light leading-relaxed text-umber/70">{f.a}</p>}
