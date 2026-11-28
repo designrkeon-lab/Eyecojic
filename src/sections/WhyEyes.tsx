@@ -71,6 +71,8 @@ export default function WhyEyes() {
             <img
               src="/images/dark circle.png"
               alt="Under-eye dark circles"
+              loading="lazy"
+              decoding="async"
               className="h-auto w-full max-w-xs rounded-2xl object-cover md:max-w-sm"
             />
           </div>

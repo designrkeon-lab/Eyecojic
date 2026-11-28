@@ -58,6 +58,8 @@ export default function TrustBanner() {
             <img
               src="/images/trusted by.png"
               alt="Trusted by doctors"
+              loading="lazy"
+              decoding="async"
               className="h-auto w-full max-w-xs object-contain md:max-w-sm"
               style={{ transformOrigin: 'center' }}
             />

@@ -3,6 +3,7 @@ import { gsap } from '../hooks/useSmoothScroll'
 import { useCart } from '../context/CartContext'
 import { getProductByHandle } from '../lib/shopify'
 import Reviews from '../sections/Reviews'
+import ProductGallery from '../sections/ProductGallery'
 
 const HANDLE = 'eyecojic-under-eye-gel'
 
@@ -14,9 +15,9 @@ const FAQS = [
 ]
 
 const MARKETPLACES = [
-  { name: 'Amazon', logo: '/images/amazon.svg' },
-  { name: 'Flipkart', logo: '/images/flipkart.png' },
-  { name: 'Myntra', logo: '/images/myntra.png' },
+  { name: 'Amazon', logo: '/images/amazon.svg', href: 'https://www.amazon.in/dp/B0B8CKJ4K5' },
+  { name: 'Flipkart', logo: '/images/flipkart.png', href: 'https://www.flipkart.com/eyecojic-dark-circles-remover-gel-under-eye-15g-pack-2/p/itm4434a7bab403f?pid=EGLGHGZZMXRBS7K6' },
+  { name: 'Myntra', logo: '/images/myntra.png', href: 'https://www.myntra.com/under-eye-creams-and-serums/eyecojic/buy-eyecojic-unisex-set-of-2-kojic-acid-vitamin-e-under-eye-cream-15-g-each/18242638/buy' },
 ]
 
 type Variant = {
@@ -26,6 +27,8 @@ type Variant = {
   price: { amount: string }
   compareAtPrice: { amount: string } | null
 }
+
+type GalleryImage = { url: string; altText: string | null }
 
 function SizeSelector({ variants }: { variants: Variant[] }) {
   const [selected, setSelected] = useState(0)
@@ -85,11 +88,15 @@ function SizeSelector({ variants }: { variants: Variant[] }) {
 export default function Shop() {
   const root = useRef<HTMLElement>(null)
   const [variants, setVariants] = useState<Variant[]>([])
+  const [images, setImages] = useState<GalleryImage[]>([])
   const [openFaq, setOpenFaq] = useState<number | null>(null)
 
   useEffect(() => {
     getProductByHandle(HANDLE)
-      .then(p => { if (p?.variants?.nodes) setVariants(p.variants.nodes as Variant[]) })
+      .then(p => {
+        if (p?.variants?.nodes) setVariants(p.variants.nodes as Variant[])
+        if ((p as any)?.images?.nodes) setImages((p as any).images.nodes as GalleryImage[])
+      })
       .catch(console.error)
   }, [])
 
@@ -113,8 +120,14 @@ export default function Shop() {
 
         {/* product block */}
         <div className="shop-fade grid grid-cols-1 gap-10 border-t border-umber/10 pt-10 lg:grid-cols-2 lg:gap-16">
-          <div className="flex items-center justify-center rounded-2xl bg-[#fce9ed] p-10">
-            <img src="/images/product.png" alt="Eyecojic Under Eye Gel" className="h-auto w-full max-w-xs object-contain" />
+          <div className="w-full">
+            {images.length > 0 ? (
+              <ProductGallery images={images} />
+            ) : (
+              <div className="flex items-center justify-center rounded-2xl bg-[#fce9ed] p-10">
+                <img src="/images/product.png" alt="Eyecojic Under Eye Gel" className="h-auto w-full max-w-xs object-contain" />
+              </div>
+            )}
           </div>
           <div className="flex flex-col justify-center">
             <span className="mb-3 inline-block border border-bronze/40 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-bronze">Featured Product</span>
@@ -156,7 +169,7 @@ export default function Shop() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-6">
             {MARKETPLACES.map(m => (
-              <a key={m.name} href="#" className="flex items-center justify-center rounded-lg border border-umber/15 px-5 py-3 hover:border-bronze hover:shadow-sm">
+              <a key={m.name} href={m.href} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center rounded-lg border border-umber/15 px-5 py-3 hover:border-bronze hover:shadow-sm">
                 <img src={m.logo} alt={m.name} className="h-6 w-auto object-contain" />
               </a>
             ))}

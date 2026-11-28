@@ -46,6 +46,8 @@ export default function Difference() {
               <img
                 src="/images/product.png"
                 alt="Eyecojic Under Eye Gel"
+                loading="lazy"
+                decoding="async"
                 className="h-auto w-full object-contain"
               />
             </div>

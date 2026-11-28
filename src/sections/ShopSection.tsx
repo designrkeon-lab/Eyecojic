@@ -106,6 +106,8 @@ export default function ShopSection() {
                         <img
                           src={PACK_IMAGES[i] ?? '/images/product.png'}
                           alt={v.title}
+                          loading="lazy"
+                          decoding="async"
                           className="h-full w-auto object-contain"
                         />
                       </div>
