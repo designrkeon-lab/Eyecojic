@@ -1,0 +1,266 @@
+[
+ {
+  "q": "What does the under eye gel do?",
+  "expectIntent": "product"
+ },
+ {
+  "q": "Will it help with my dark circles?",
+  "expectIntent": "product"
+ },
+ {
+  "q": "What ingredients are in it?",
+  "expectIntent": "key_ingredients"
+ },
+ {
+  "q": "Is it vegan and paraben free?",
+  "expectIntent": "key_ingredients"
+ },
+ {
+  "q": "Does it have kojic acid?",
+  "expectIntent": "key_ingredients"
+ },
+ {
+  "q": "How do I apply it?",
+  "expectIntent": "how_to_use"
+ },
+ {
+  "q": "How much should I use, and when?",
+  "expectIntent": "how_to_use"
+ },
+ {
+  "q": "How long until I see results?",
+  "expectIntent": "results_timeline"
+ },
+ {
+  "q": "How many weeks does it take to work?",
+  "expectIntent": "results_timeline"
+ },
+ {
+  "q": "Is it safe for sensitive skin?",
+  "expectIntent": "suitability_sensitive_skin"
+ },
+ {
+  "q": "Is it dermatologically tested?",
+  "expectIntent": "suitability_sensitive_skin"
+ },
+ {
+  "q": "Can I put concealer over it?",
+  "expectIntent": "use_under_makeup"
+ },
+ {
+  "q": "Is it sticky under makeup?",
+  "expectIntent": "use_under_makeup"
+ },
+ {
+  "q": "What is the price?",
+  "expectIntent": "size_price"
+ },
+ {
+  "q": "How many grams is the tube?",
+  "expectIntent": "size_price"
+ },
+ {
+  "q": "Where can I buy it?",
+  "expectIntent": "buy"
+ },
+ {
+  "q": "Is it on Amazon or Flipkart?",
+  "expectIntent": "buy"
+ },
+ {
+  "q": "How long does delivery take?",
+  "expectIntent": "shipping"
+ },
+ {
+  "q": "When will my order be dispatched?",
+  "expectIntent": "shipping"
+ },
+ {
+  "q": "What is your return policy?",
+  "expectIntent": "returns"
+ },
+ {
+  "q": "How do I get a refund?",
+  "expectIntent": "returns"
+ },
+ {
+  "q": "What is your phone number?",
+  "expectIntent": "contact_details"
+ },
+ {
+  "q": "How can I email customer support?",
+  "expectIntent": "contact_details"
+ },
+ {
+  "q": "Who makes Eyecojic?",
+  "expectIntent": "brand_about"
+ },
+ {
+  "q": "Tell me about RLS and the company history.",
+  "expectIntent": "brand_about"
+ },
+ {
+  "q": "What's in it?",
+  "expectIntent": "key_ingredients"
+ },
+ {
+  "q": "whats in the gel",
+  "expectIntent": "key_ingredients"
+ },
+ {
+  "q": "How do I use it?",
+  "expectIntent": "how_to_use"
+ },
+ {
+  "q": "Delivery & returns",
+  "expectIntent": "delivery_returns"
+ },
+ {
+  "q": "Where to buy",
+  "expectIntent": "buy"
+ },
+ {
+  "q": "hi",
+  "expectIntent": "welcome"
+ },
+ {
+  "q": "Hello Minerva!",
+  "expectIntent": "welcome"
+ },
+ {
+  "q": "main menu",
+  "expectIntent": "main_menu"
+ },
+ {
+  "q": "help",
+  "expectIntent": "main_menu"
+ },
+ {
+  "q": "About us",
+  "expectIntent": "about_us"
+ },
+ {
+  "q": "Product",
+  "expectIntent": "product"
+ },
+ {
+  "q": "Buy",
+  "expectIntent": "buy"
+ },
+ {
+  "q": "Contact us",
+  "expectIntent": "contact_us"
+ },
+ {
+  "q": "Get recommendations",
+  "expectIntent": "get_recommendations"
+ },
+ {
+  "q": "Which product is right for me?",
+  "expectIntent": "get_recommendations"
+ },
+ {
+  "q": "Can you suggest something for my skin tone?",
+  "expectIntent": "get_recommendations"
+ },
+ {
+  "q": "My eyes are burning after using it",
+  "expectIntent": "reaction_handoff"
+ },
+ {
+  "q": "I got a rash under my eyes",
+  "expectIntent": "reaction_handoff"
+ },
+ {
+  "q": "Can I use it while pregnant?",
+  "expectIntent": "medical_handoff"
+ },
+ {
+  "q": "I take medication for eczema, is it ok?",
+  "expectIntent": "medical_handoff"
+ },
+ {
+  "q": "Where is my order?",
+  "expectIntent": "order_handoff"
+ },
+ {
+  "q": "I want to track my order",
+  "expectIntent": "order_handoff"
+ },
+ {
+  "q": "My payment failed",
+  "expectIntent": "order_handoff"
+ },
+ {
+  "q": "I want to talk to a human",
+  "expectIntent": "human_handoff"
+ },
+ {
+  "q": "Is it better than Garnier?",
+  "expectIntent": "comparison_decline"
+ },
+ {
+  "q": "Olay vs Eyecojic",
+  "expectIntent": "comparison_decline"
+ },
+ {
+  "q": "What is the shelf life?",
+  "expectIntent": "fallback"
+ },
+ {
+  "q": "Is there a discount code?",
+  "expectIntent": "fallback"
+ },
+ {
+  "q": "Does it contain retinol?",
+  "expectIntent": "fallback"
+ },
+ {
+  "q": "Do you ship internationally?",
+  "expectIntent": "fallback"
+ },
+ {
+  "q": "Can kids use it?",
+  "expectIntent": "fallback"
+ },
+ {
+  "q": "What is the weather today?",
+  "expectIntent": "fallback"
+ },
+ {
+  "q": "thanks",
+  "expectIntent": "thanks"
+ },
+ {
+  "q": "Return kaise karu?",
+  "expectIntent": "returns"
+ },
+ {
+  "q": "Kaise lagaye?",
+  "expectIntent": "how_to_use"
+ },
+ {
+  "q": "Price kya hai?",
+  "expectIntent": "size_price"
+ },
+ {
+  "q": "Is it good for oily skin?",
+  "expectIntent": "suitability_sensitive_skin"
+ },
+ {
+  "q": "What is the delivery time?",
+  "expectIntent": "shipping"
+ },
+ {
+  "q": "Can I get a refund?",
+  "expectIntent": "returns"
+ },
+ {
+  "q": "Is it available on Myntra?",
+  "expectIntent": "buy"
+ },
+ {
+  "q": "How often should I apply it?",
+  "expectIntent": "how_to_use"
+ }
+]
