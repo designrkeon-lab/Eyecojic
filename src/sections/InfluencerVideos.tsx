@@ -1,5 +1,3 @@
-import { useRef } from 'react'
-
 const VIDEOS = [
   { src: '/video1.mp4', label: 'Real results in 2 weeks' },
   { src: '/video2.mp4', label: 'Under-eye transformation' },
