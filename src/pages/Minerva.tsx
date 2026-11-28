@@ -137,7 +137,7 @@ export default function Minerva() {
   return (
     <div
       ref={rootRef}
-      className="relative flex h-dvh w-full flex-col overflow-hidden bg-ivory text-umber"
+      className="minerva-root relative flex h-dvh w-full flex-col overflow-hidden bg-ivory text-umber"
       style={{
         backgroundImage:
           'radial-gradient(60% 50% at 15% 10%, rgba(255,229,233,0.9) 0%, rgba(255,229,233,0) 70%), radial-gradient(55% 45% at 90% 85%, rgba(240,167,179,0.35) 0%, rgba(240,167,179,0) 70%)',
