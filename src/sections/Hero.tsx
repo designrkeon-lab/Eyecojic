@@ -108,6 +108,8 @@ export default function Hero() {
           <img
             src="/images/hero.png"
             alt="Eyecojic Under Eye Gel"
+            fetchPriority="high"
+            loading="eager"
             className="h-auto w-full max-w-[280px] object-contain object-bottom md:max-w-full"
             style={{ backgroundColor: 'white', mixBlendMode: 'multiply' }}
           />

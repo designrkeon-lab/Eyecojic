@@ -70,29 +70,34 @@ export default function Nav() {
           </nav>
 
           <div className="flex items-center gap-3">
-            {/* buy now */}
+            {/* cart icon */}
             <button
               onClick={openCart}
-              className="relative shrink-0 border border-bronze/60 px-3 py-1.5 text-[11px] uppercase tracking-[0.3em] transition-all duration-500 hover:bg-bronze hover:text-ivory md:px-5 md:py-2"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-umber/20 transition-colors hover:border-bronze hover:text-bronze"
+              aria-label="Open cart"
             >
-              Buy Now
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+              </svg>
               {count > 0 && (
-                <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-bronze text-[10px] tracking-normal text-ivory">
+                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-bronze text-[9px] tracking-normal text-ivory">
                   {count}
                 </span>
               )}
             </button>
 
-            {/* profile icon */}
-            <button
-              onClick={() => setAccountOpen((v) => !v)}
+            {/* profile icon — links to Shopify customer account */}
+            <a
+              href="https://shopify.com/84943732962/account"
+              target="_blank"
+              rel="noopener noreferrer"
               className="relative flex h-9 w-9 items-center justify-center rounded-full border border-umber/20 transition-colors hover:border-bronze hover:text-bronze"
               aria-label="My account"
             >
               <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
               </svg>
-            </button>
+            </a>
 
             {/* hamburger — mobile only */}
             <button

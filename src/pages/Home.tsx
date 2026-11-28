@@ -5,6 +5,7 @@ import Difference from '../sections/Difference'
 import ShopSection from '../sections/ShopSection'
 import Ritual from '../sections/Ritual'
 import Reviews from '../sections/Reviews'
+import InfluencerVideos from '../sections/InfluencerVideos'
 import FAQ from '../sections/FAQ'
 
 export default function Home() {
@@ -17,6 +18,7 @@ export default function Home() {
       <Ritual />
       <ShopSection />
       <Reviews />
+      <InfluencerVideos />
       <FAQ />
     </>
   )
