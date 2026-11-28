@@ -194,7 +194,7 @@
 
     "shipping": {
       "replies": [
-        "Here is how delivery works:\n• **Dispatch:** orders placed on the website are usually dispatched within 2 to 3 business days of order confirmation\n• **Delivery time:** standard shipping within India typically takes 5 to 7 business days\n• **Delays:** delivery times are estimates and can be delayed by courier issues, holidays or other causes\n• **Charges:** shipping charges, if any, are shown at checkout before you confirm\n• **Free shipping:** offered above a certain order value that may change from time to time and is shown on the website"
+        "Here is how delivery works:\n• **Dispatch:** orders placed on the website are usually dispatched within 2 to 3 business days of order confirmation\n• **Delivery time:** standard shipping within India typically takes 5 to 7 business days\n• **Delays:** delivery times are estimates and can be delayed by courier issues, holidays or other causes\n• **Charges:** shipping charges, if any, are shown at checkout before you confirm\n• **Free shipping:** on prepaid orders of ₹499 or more (the threshold can change and the current one is shown in your cart)"
       ],
       "buttons": ["returns", "buy", "main_menu"],
       "utterances": ["delivery", "deliver", "delivered", "shipping", "ship", "shipped", "dispatch", "dispatched", "courier", "how long delivery", "delivery time", "how many days", "arrive", "free shipping", "shipping charges", "when will it arrive"]
