@@ -4,18 +4,22 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import {
+  compileCues,
   compileRules,
   compileUtterances,
   matchLabel,
   matchRule,
   matchSlotValue,
-  scoreIntents,
+  onlyBrandWords,
+  rankIntents,
 } from './matcher.mjs'
 
 export const INTENTS_FILE = join(dirname(fileURLToPath(import.meta.url)), '..', 'data', 'intents.json')
 
 // Safety rules beat everything typed, including a pending slot question.
 const SAFETY = new Set(['reaction_handoff', 'medical_handoff', 'order_handoff', 'human_handoff'])
+// Below this score a keyword match is too weak to answer as fact.
+export const MIN_SCORE = 0.9
 
 export function loadIntents(file = INTENTS_FILE) {
   return JSON.parse(readFileSync(file, 'utf8'))
@@ -25,6 +29,8 @@ export function createDialog(data = loadIntents()) {
   const { intents, slots = {}, synonyms = {}, buttons: labels = {} } = data
   const rules = compileRules(data.rules ?? [])
   const utterances = compileUtterances(intents, synonyms)
+  const cues = compileCues(data.cues)
+  const rank = (text, state = {}) => rankIntents(text, utterances, synonyms, { cues, preferred: state.intent })
 
   const toButton = (b) => (typeof b === 'string' ? { label: labels[b] ?? b, value: b } : { label: b.label, value: b.value })
 
@@ -134,9 +140,12 @@ export function createDialog(data = loadIntents()) {
     const label = matchLabel(text, screenButtons(state))
     if (label) return enter(label.value, { slotValues: state.slots })
 
-    // 6. Keyword scoring; ties go to the current intent.
-    const best = scoreIntents(text, utterances, synonyms, state.intent)
-    if (best.intent) return enter(best.intent, { text, slotValues: state.slots })
+    // 6. Weighted keyword scoring with question-type cues; ties go to the current intent.
+    const [best] = rank(text, state)
+    if (best && best.score >= MIN_SCORE) return enter(best.intent, { text, slotValues: state.slots })
+
+    // A message that only names the product ("eyecojic?", "the gel") gets the product overview.
+    if (onlyBrandWords(text, synonyms)) return enter('product', { slotValues: state.slots })
 
     // 7. Anything else.
     return enter('fallback', { text })
@@ -157,5 +166,11 @@ export function createDialog(data = loadIntents()) {
     return out
   }
 
-  return { respond, intentCount: Object.keys(intents).length, data }
+  // Routing detail for the eval's confusion list (not part of the API).
+  function explain(text, state) {
+    const [best, second] = rank(String(text ?? ''), cleanState(state))
+    return { intent: best?.intent ?? null, score: best?.score ?? 0, second: second?.intent ?? null, secondScore: second?.score ?? 0 }
+  }
+
+  return { respond, explain, intentCount: Object.keys(intents).length, data }
 }

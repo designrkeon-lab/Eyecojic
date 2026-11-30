@@ -1,8 +1,26 @@
-// Deterministic text matching for Minerva: normalising, synonyms, ordered regex rules,
-// keyword-phrase scoring and slot-value matching. No model, no network.
+// Deterministic text matching for Minerva: normalising, synonyms, ordered regex rules, weighted keyword-phrase
+// scoring with question-type cues, a small hand-written fuzzy matcher, and slot-value matching.
+// No model, no network.
 
 const STOP = new Set(
   'a an and are as at be but by can do does for from has have how i if in is it its me my of on or our so than that the their then there these they this to was we what when where which who will with you your tell about please kya hai hain ka ki ke ko se me mein aur ye woh s t'.split(
+    ' ',
+  ),
+)
+
+// Brand and product nouns say which product, not what the user wants to know: near-zero weight.
+export const BRAND = new Set(['eyecojic', 'eyecojics', 'cream', 'gel', 'product', 'tube', 'item', 'thing', 'stuff', 'bottle', 'jar', 'pack'])
+const BRAND_WEIGHT = 0.05
+// Generic verbs and fillers that appear in many questions: low weight.
+// Domain words: almost every question is about dark circles under the eyes, so they say little on their own.
+const DOMAIN = new Set(['dark', 'circle', 'under', 'eye', 'undereye'])
+const DOMAIN_WEIGHT = 0.3
+const GENERIC = new Set(['use', 'work', 'take', 'get', 'good', 'best', 'need', 'want', 'much', 'many', 'long', 'day', 'time', 'make', 'bro', 'pl', 'plz', 'pls', 'yaar', 'just', 'actually', 'really', 'ok', 'okay', 'also'])
+const GENERIC_WEIGHT = 0.6
+
+// Real words the fuzzy matcher must never rewrite into a vocabulary word.
+const COMMON = new Set(
+  'about above after again against always another anyone anything around because before being below better between both cannot could didnt doesnt doing during each either every everyone everything first going great having house these those think thing things three through under until using very wanted where whether which while would should other others their there still since month months money people place point right since small sorry start state sweet taste thank thanks today tomorrow water weather white whole women world write wrong years young night light sleep apply happy hello sense shape share sharp sheet shine shirt short shown sight smart smell smile solid sound space speak spend split stand stick store story study style sugar table teach teeth thick touch tough tower track trade train treat trust truth twice under upper usual voice waste watch while woman worry worth'.split(
     ' ',
   ),
 )
@@ -25,11 +43,17 @@ export function normalize(text) {
     .trim()
 }
 
-// Rewrites phrasings whose content words are all stopwords ("what's in it?").
+// Adds a content word for question shapes whose own words are all stopwords or brand nouns
+// ("what's in it", "whats there inside the eyecojic cream", "isme kya hai").
+const INGREDIENT_SHAPES = [
+  /\bwhat(?:'s|s)?\b(?:\s+(?:all|else|exactly|is|are|does|do|goes|go|there|actually))*\s+(?:in|inside|into)\b/,
+  /\b(?:contents?|composition|constituents?|formulation)\b/,
+  /\bmade\s+(?:up\s+)?(?:of|from|with)\b/,
+  /\b(?:isme|is\s+me|isme\s+kya)\b.*\bkya\b|\bkya\b.*\bisme\b/,
+]
 export function expandQuery(text) {
-  return String(text)
-    .replace(/\bwhat(?:')?s?\s+(?:is\s+)?(?:in|inside)\s+(?:it|this|the gel|the product|eyecojic)\b/gi, 'ingredients')
-    .replace(/\bwhat\s+is\s+it\s+made\s+(?:of|from)\b/gi, 'ingredients')
+  const t = String(text)
+  return INGREDIENT_SHAPES.some((re) => re.test(t)) ? `${t} ingredients` : t
 }
 
 export function tokenize(text, synonyms = {}) {
@@ -57,27 +81,131 @@ export function matchRule(text, compiled, { only } = {}) {
   return null
 }
 
-// Each intent scores the token count of every utterance phrase fully present in the text.
+// Optimal-string-alignment distance (a transposition counts as one edit), with an early exit above max.
+export function editDistance(a, b, max = 2) {
+  if (Math.abs(a.length - b.length) > max) return max + 1
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
+  for (let j = 1; j <= b.length; j++) d[0][j] = j
+  for (let i = 1; i <= a.length; i++) {
+    let rowMin = Infinity
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1)
+      rowMin = Math.min(rowMin, d[i][j])
+    }
+    if (rowMin > max) return max + 1
+  }
+  return d[a.length][b.length]
+}
+
+// Each intent: its utterance phrases (token lists). Also the vocabulary and per-token weights:
+// rare tokens (used by one intent) weigh more than tokens shared by many intents.
 export function compileUtterances(intents, synonyms) {
   const out = []
+  const df = new Map()
   for (const [id, intent] of Object.entries(intents)) {
     const phrases = [...new Set((intent.utterances ?? []).map((u) => tokenize(u, synonyms).join(' ')))]
       .filter(Boolean)
       .map((p) => p.split(' '))
-    if (phrases.length) out.push({ id, phrases })
+    if (!phrases.length) continue
+    out.push({ id, phrases })
+    for (const t of new Set(phrases.flat())) df.set(t, (df.get(t) ?? 0) + 1)
   }
+  const n = out.length || 1
+  const weight = new Map()
+  for (const [t, c] of df) {
+    if (BRAND.has(t)) weight.set(t, BRAND_WEIGHT)
+    else if (DOMAIN.has(t)) weight.set(t, DOMAIN_WEIGHT)
+    else if (GENERIC.has(t)) weight.set(t, GENERIC_WEIGHT)
+    else weight.set(t, 1 + (1.5 * Math.log(n / c)) / Math.log(n))
+  }
+  out.vocab = new Set(df.keys())
+  out.weight = weight
   return out
 }
 
-export function scoreIntents(text, compiled, synonyms, preferred) {
-  const toks = new Set(tokenize(expandQuery(normalize(text)), synonyms))
-  let best = { intent: null, score: 0 }
-  for (const { id, phrases } of compiled) {
-    let score = 0
-    for (const p of phrases) if (p.every((t) => toks.has(t))) score += p.length
-    if (score > best.score || (score > 0 && score === best.score && id === preferred)) best = { intent: id, score }
+// Maps an unknown token to a vocabulary token: a single best match at edit distance 1 (5+ letters) or 2 (8+),
+// same first letter, never for real words; or splits a run-together pair ("darkcircle" -> dark circle).
+export function fuzzyToken(t, vocab) {
+  if (vocab.has(t) || STOP.has(t) || COMMON.has(t) || t.length < 5 || /\d/.test(t)) return [t]
+  const max = t.length >= 8 ? 2 : 1
+  let best = null
+  let bestD = max + 1
+  let tie = false
+  for (const v of vocab) {
+    if (v[0] !== t[0] || v.length < 4) continue
+    const d = editDistance(t, v, max)
+    if (d < bestD) {
+      best = v
+      bestD = d
+      tie = false
+    } else if (d === bestD) tie = true
   }
-  return best
+  if (best && bestD <= max && !tie) return [best]
+  if (t.length >= 7)
+    for (let i = 3; i <= t.length - 3; i++) {
+      const a = stem(t.slice(0, i))
+      const b = stem(t.slice(i))
+      if (vocab.has(a) && vocab.has(b)) return [a, b]
+    }
+  return [t]
+}
+
+export function queryTokens(text, compiled, synonyms) {
+  const raw = tokenize(expandQuery(normalize(text)), synonyms)
+  return compiled.vocab ? raw.flatMap((t) => fuzzyToken(t, compiled.vocab)) : raw
+}
+
+// Cues: regexes over the normalised text that raise or lower candidate intents
+// ("which company" favours brand_about; "how long does a tube last" favours size over results).
+export function compileCues(cues = []) {
+  return cues.map((c) => ({ re: new RegExp(c.pattern, 'i'), boost: c.boost }))
+}
+
+// Scores every intent. An intent's score is the weight of the distinct tokens covered by its fully present
+// utterance phrases, plus a little for longer phrases, plus cue boosts. Returns candidates best first.
+export function rankIntents(text, compiled, synonyms, { cues = [], preferred } = {}) {
+  const toks = new Set(queryTokens(text, compiled, synonyms))
+  const w = (t) => compiled.weight?.get(t) ?? 1
+  const scores = new Map()
+  for (const { id, phrases } of compiled) {
+    const covered = new Set()
+    let longest = 0
+    for (const p of phrases)
+      if (p.every((t) => toks.has(t))) {
+        p.forEach((t) => covered.add(t))
+        longest = Math.max(longest, p.length)
+      }
+    if (!covered.size) continue
+    let s = 0
+    for (const t of covered) s += w(t)
+    scores.set(id, { score: s + 0.3 * (longest - 1), tokens: covered })
+  }
+  const t = normalize(text)
+  for (const c of cues)
+    if (c.re.test(t))
+      for (const [id, b] of Object.entries(c.boost)) {
+        const cur = scores.get(id) ?? { score: 0, tokens: new Set() }
+        cur.score += b
+        scores.set(id, cur)
+      }
+  return [...scores.entries()]
+    .map(([intent, v]) => ({ intent, score: v.score, tokens: v.tokens }))
+    .filter((c) => c.score > 0)
+    .sort((a, b) => b.score - a.score || (a.intent === preferred ? -1 : b.intent === preferred ? 1 : 0))
+}
+
+// Back-compatible single best match.
+export function scoreIntents(text, compiled, synonyms, preferred) {
+  const [best] = rankIntents(text, compiled, synonyms, { preferred })
+  return best ? { intent: best.intent, score: best.score } : { intent: null, score: 0 }
+}
+
+// True when every content word is a brand or product noun ("eyecojic", "the gel?").
+export function onlyBrandWords(text, synonyms) {
+  const toks = tokenize(text, synonyms)
+  return toks.length > 0 && toks.every((t) => BRAND.has(t))
 }
 
 // Slot values match on whole words/phrases of their synonyms (case-insensitive).

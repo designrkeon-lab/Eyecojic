@@ -44,8 +44,33 @@
     "makeup": "makeup",
     "concieler": "concealer",
     "senstive": "sensitive",
-    "sensetive": "sensitive"
+    "sensetive": "sensitive",
+    "using": "use",
+    "vit": "vitamin",
+    "colour": "tone",
+    "color": "tone"
   },
+
+  "_cues": "Question-type cues: a regex over the lower-cased message that raises or lowers candidate intents in keyword scoring. Safety rules run before these and are not affected.",
+  "cues": [
+    { "pattern": "\\bhow\\s+(?:do|to|should|can|shall|would)?\\s*(?:i|we|you)?\\s*(?:use|apply|put|wear|lagau|lagaye)\\b|\\b(?:steps?|method|way|tarika|instructions?|directions?)\\b.*\\b(?:use|apply|lagan\\w*|put)\\b|\\bapplication\\b|\\b(?:tap|rub|massage)\\b", "boost": { "how_to_use": 2.5 } },
+    { "pattern": "\\b(?:which|what)\\s+(?:company|brand|firm)\\b|\\bwho\\s+(?:makes|made|manufactures?|owns|produces|is behind)\\b|\\bbelongs?\\s+to\\b|\\bparent\\s+company\\b|\\bkis\\s+company\\b|\\bmade\\s+by\\b|\\bmanufactur\\w*", "boost": { "brand_about": 4, "about_us": -2 } },
+    { "pattern": "\\bhow\\s+long\\b.*\\b(?:last|lasts|finish|run out|stay)\\b|\\b(?:last|lasts)\\b.*\\b(?:month|week|day)s?\\b|\\bhow\\s+much\\s+(?:quantity|product|gel)\\b|\\b(?:grams?|ml|net weight|quantity)\\b|\\bsize\\b", "boost": { "size_price": 3, "results_timeline": -3 } },
+    { "pattern": "\\b(?:how\\s+(?:long|soon|many\\s+(?:days|weeks))|when|kab|kitne\\s+din|time\\s+taken|after\\s+how)\\b.*\\b(?:results?|work|see|visible|difference|change|effect|show|dikh\\w*|reduce)\\b|\\b(?:results?|effect)\\b.*\\b(?:kab|kitne|how\\s+(?:long|soon))\\b|\\bno\\s+(?:change|difference|result)", "boost": { "results_timeline": 2.5, "shipping": -2 } },
+    { "pattern": "\\bcan\\s+(?:men|man|guys|boys|male|males|women|woman|girls|ladies|anyone|everyone)\\b|\\b(?:for|suit\\w*)\\s+(?:men|women|guys|everyone|all|anyone)\\b|\\b(?:women|men)\\s+(?:only|too)\\b|\\bwho\\s+can\\s+use\\b|\\banyone\\s+can\\b|\\b(?:all|any|every)\\s+skin\\s+types?\\b|\\b(?:oily|dry|combination|normal|dark|dusky|fair)\\s+skin\\b|\\bskin\\s+tone\\b.*\\b(?:work|suit|ok)\\b", "boost": { "suitability_sensitive_skin": 3, "how_to_use": -2, "get_recommendations": -2 } },
+    { "pattern": "\\bhow\\s+(?:often|frequently|many\\s+times|regularly)\\b|\\b(?:times|baar)\\s+(?:a|per)?\\s*day\\b|\\bkitni\\s+baar\\b|\\btwice\\b|\\bonce\\b|\\b(?:every|each)\\s+day\\b|\\bdaily\\b", "boost": { "how_to_use": 2 } },
+    { "pattern": "\\b(?:morning|night|evening|bedtime|sleep\\w*|day\\s*time|during\\s+the\\s+day|raat|subah|best\\s+time)\\b", "boost": { "how_to_use": 1.5 } },
+    { "pattern": "\\b(?:what|which|kya|suggest|recommend|best|should\\s+i\\s+(?:use|apply|get|buy))\\b.*\\bdark\\s*circles?\\b|\\bdark\\s*circles?\\b.*\\b(?:what|which|kya|suggest|recommend|should|lagau|help)\\b|\\bpanda\\s+eyes\\b|\\bunder\\s*eye\\s+darkness\\b|\\bdark\\s+(?:under\\s*)?eyes\\b|\\bi\\s+have\\s+dark\\s*circles?\\b", "boost": { "get_recommendations": 3, "product": -1 } },
+    { "pattern": "\\b(?:how\\s+(?:does|do|will|would|it|exactly)|does\\s+it|will\\s+it|can\\s+it|kaise)\\b.*\\b(?:work|help|reduce|remove|cure|fade|lighten|go\\s+away|kaam)\\b|\\b(?:actually|really|honestly)\\s+(?:work|reduce)|\\bpigment\\w*", "boost": { "product": 3, "get_recommendations": -3, "results_timeline": -1 } },
+    { "pattern": "\\b(?:vegan|paraben\\w*|cruelty|animals?|harsh\\s+chemicals?)\\b", "boost": { "key_ingredients": 3 } },
+    { "pattern": "\\b(?:tell\\s+me|know(?:\\s+more)?|all)\\s+about\\s+(?:eyecojic|you|your\\s+company|the\\s+company|the\\s+brand)\\b|\\bwhat\\s+is\\s+eyecojic\\s+(?:all\\s+)?about\\b|\\bwho\\s+are\\s+you\\b|\\bstand\\s+for\\b|\\bmission\\b", "boost": { "about_us": 3 } },
+    { "pattern": "\\bsince\\s+when\\b|\\bhow\\s+old\\b|\\bfounded\\b|\\bestablished\\b|\\bhistory\\b|\\bemployees?\\b|\\boffices?\\b|\\bhead\\s*(?:office|quarters)\\b|\\bhow\\s+big\\b", "boost": { "brand_about": 3, "about_us": -1 } },
+    { "pattern": "\\b(?:details?|info|information|overview|describe|description|benefits?)\\b", "boost": { "product": 1.5 } },
+    { "pattern": "\\bis\\s+(?:it|this|the\\s+gel)\\s+safe\\b|\\bsafe\\s+(?:for|to|near)\\b|\\bgentle\\b|\\bside\\s*effects?\\b|\\breacts?\\s+easily\\b", "boost": { "suitability_sensitive_skin": 2, "how_to_use": -1 } },
+    { "pattern": "\\bkitn[ae]\\s+(?:ka|ki|ke|price|paise|rupa\\w*|rs)\\b|\\bkitne\\s+(?:paise|rupa\\w*)\\b|\\brate\\s+kya\\b|\\bhow\\s+much\\s+(?:is\\s+it\\s+)?(?:in\\s+)?(?:rupees|rs|inr)\\b", "boost": { "size_price": 3 } },
+    { "pattern": "\\bcod\\b|cash\\s+on\\s+delivery", "boost": { "shipping": 3, "buy": -2 } },
+    { "pattern": "\\b(?:right|best|perfect)\\s+(?:routine|product|one)\\s+for\\s+me\\b|\\bpersonali[sz]ed\\b|\\bsuits?\\s+(?:my|me)\\b|\\baccording\\s+to\\s+my\\b|\\bbased\\s+on\\s+my\\b", "boost": { "get_recommendations": 2.5 } }
+  ],
 
   "rules": [
     {
@@ -74,7 +99,7 @@
     },
     {
       "intent": "fallback",
-      "all": ["\\b(shelf life|expir\\w*|storage|store it|batch|inci|full ingredient\\w*|all ingredients|ingredient list|allergen\\w*|patch test\\w*|child\\w*|kids?|clinical\\w*|stud(y|ies)|percent\\w*|discount\\w*|coupon\\w*|promo\\w*|offers?|loyalty|international\\w*|outside india|abroad|overseas|retinol|hyaluronic|niacinamide|caffeine|peptide\\w*|other products?|threshold|minimum order)\\b"]
+      "all": ["\\b(shelf life|expir\\w*|storage|store it|batch|inci|full ingredient\\w*|all ingredients|ingredient list|allergen\\w*|patch test\\w*|child\\w*|kids?|clinical\\w*|stud(y|ies)|percent\\w*|discount\\w*|coupon\\w*|promo\\w*|offers?|loyalty|international\\w*|outside india|abroad|overseas|retinol|hyaluronic|niacinamide|caffeine|peptide\\w*|other products?|threshold|minimum order|puff\\w*|eye bags|bags under|lips?|dubai|uae|usa|uk|canada|australia|singapore|nepal|bangladesh|sri lanka|other countr\\w*)\\b"]
     },
     {
       "intent": "welcome",
@@ -82,7 +107,7 @@
     },
     {
       "intent": "thanks",
-      "all": ["^\\s*(thanks|thank you|thank u|thx|ty|ok(ay)?|great|cool|got it|nice|perfect)\\b[\\s!.?,]*(minerva|so much|a lot)?[\\s!.?]*$"]
+      "all": ["^\\s*((thanks|thank you|thank u|thx|ty|ok(ay)?|great|cool|got it|nice|perfect|awesome|alright)\\b[\\s!.?,]*){1,3}(minerva|so much|a lot)?[\\s!.?]*$"]
     }
   ],
 
