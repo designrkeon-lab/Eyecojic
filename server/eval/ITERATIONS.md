@@ -438,3 +438,8 @@ under 1 point. This one gained 7.9 points, but only because held-out was looked 
 first time, as the anti-overfitting rule requires. The three misses left need a decision, not tuning (see
 above). Another iteration would only tune further against a set that is no longer blind. So round 2 stops after
 iteration 7. A fresh held-out set (v3) is needed before any further tuning.
+
+**Decision (client, after round 2):** "will it irritate sensitive skin" keeps the reaction handoff. A question
+that pairs a reaction word with skin, eyes or the product goes to the team, even when it is hypothetical.
+Held-out v2 keeps its original expectation, so this case stays as one counted miss there and the score of
+record is unchanged.
