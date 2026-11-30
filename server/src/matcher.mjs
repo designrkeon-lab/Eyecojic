@@ -236,10 +236,12 @@ export function rankIntents(text, compiled, synonyms, { cues = [], preferred } =
       for (const [id, b] of Object.entries(c.boost)) {
         const cur = scores.get(id) ?? { score: 0, tokens: new Set() }
         cur.score += b
+        // Where a positive cue matched, for ordering the parts of a multi-part question.
+        if (b > 0) cur.at = Math.min(cur.at ?? Infinity, t.search(c.re))
         scores.set(id, cur)
       }
   return [...scores.entries()]
-    .map(([intent, v]) => ({ intent, score: v.score, tokens: v.tokens }))
+    .map(([intent, v]) => ({ intent, score: v.score, tokens: v.tokens, at: v.at ?? Infinity }))
     .filter((c) => c.score > 0)
     .sort((a, b) => b.score - a.score || (a.intent === preferred ? -1 : b.intent === preferred ? 1 : 0))
 }

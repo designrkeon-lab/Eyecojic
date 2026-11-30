@@ -93,6 +93,7 @@
     { "pattern": "\\bhow\\s+much\\s+(?:gel|product|cream|quantity|should\\s+i\\s+(?:take|squeeze))\\b|\\b(?:per|each)\\s+(?:use|application|time)\\b", "boost": { "quantity_and_duration": 3, "size_price": -2 } },
     { "pattern": "\\b(?:details?|info|information|overview|describe|description|benefits?)\\b", "boost": { "product": 1.5 } },
     { "pattern": "\\bis\\s+(?:it|this|the\\s+gel)\\s+safe\\b|\\bsafe\\s+(?:for|to|near)\\b|\\bgentle\\b|\\bside\\s*effects?\\b|\\breacts?\\s+easily\\b", "boost": { "suitability_sensitive_skin": 3, "how_to_use": -1, "how_often": -2 } },
+    { "pattern": "\\bhow\\s+much\\s+(?:is|does|for)\\s+(?:it|this|one|the|a|that)\\b(?!.*\\b(?:should|per|each|quantity|squeeze|take)\\b)", "boost": { "size_price": 2.5 } },
     { "pattern": "\\bkitn[ae]\\s+(?:ka|ki|ke|price|paise|rupa\\w*|rs)\\b|\\bkitne\\s+(?:paise|rupa\\w*)\\b|\\brate\\s+kya\\b|\\bhow\\s+much\\s+(?:is\\s+it\\s+)?(?:in\\s+)?(?:rupees|rs|inr)\\b", "boost": { "size_price": 3 } },
     { "pattern": "\\b(?:reach|contact|get\\s+in\\s+touch\\s+with|connect\\s+with)\\s+(?:your|the|ur)\\s+(?:team|company|support)\\b", "boost": { "contact_us": 2, "contact_details": -1 } },
     { "pattern": "\\bright\\s+(?:\\w+\\s+)?for\\s+me\\b", "boost": { "get_recommendations": 2.5 } },
@@ -114,9 +115,16 @@
     {
       "id": "where",
       "pattern": "^(?!.*\\b(?:buy|order|purchase|available|availability|shop|store|ship\\w*|deliver\\w*|located|location|office|based|from|made|manufactur\\w*|contact|find\\s+you|reach)\\b).*(?:\\bwhere\\b|\\bwhich\\s+(?:part|area|spot|place|side)\\b|\\bkaha+n?\\b|\\bkidhar\\b|\\b(?:upper|lower)\\s+(?:eye\\s*)?lids?\\b)",
+      "keyword": "\\bwhere\\b|\\bwhich\\s+(?:part|area|spot|place|side)\\b|\\bkaha+n?\\b|\\bkidhar\\b|\\blids?\\b",
       "route": "where_to_apply",
       "needsContext": true,
       "topics": ["product", "how_to_use", "how_often", "morning_or_night", "quantity_and_duration", "where_to_apply", "which_product", "use_under_makeup"]
+    },
+    {
+      "id": "when",
+      "pattern": "\\bwhen\\s+(?:to|should|do|can|shall)\\s+(?:i\\s+|we\\s+|you\\s+)?(?:use|apply|put|lag\\w+)\\b|\\bwhen\\s+(?:to|should)\\b|\\bwhat\\s+time\\s+(?:of\\s+(?:the\\s+)?day\\s+)?(?:to|should|do)\\b|\\bkab\\s+lag\\w+",
+      "route": "morning_or_night",
+      "topics": ["product", "how_to_use", "how_often", "morning_or_night", "where_to_apply", "use_under_makeup"]
     }
   ],
 
@@ -271,7 +279,7 @@
     },
     {
       "intent": "fallback",
-      "all": ["\\b(shelf life|expir\\w*|storage|store it|stor(ed|ing)|how (do i |to |should i )?store|fridge|refrigerat\\w*|batch|inci|full ingredient\\w*|all ingredients|full list|allergen\\w*|patch test\\w*|child\\w*|kids?|clinical\\w*|stud(y|ies)|discount\\w*|coupon\\w*|promo\\w*|offers?|loyalty|international\\w*|outside india|abroad|overseas|retinol|hyaluronic|niacinamide|caffeine|peptide\\w*|other products?|minimum order|puff\\w*|eye bags|bags under|lips?|dubai|uae|usa|uk|canada|australia|singapore|nepal|bangladesh|sri lanka|other countr\\w*|teen\\w*|minors?|([1-9]|1[0-7]) ?(years?|yrs?) old|(under|below) (the age of )?1[0-8])\\b"]
+      "all": ["\\b(shelf life|expir\\w*|storage|store it|stor(ed|ing)|how (do i |to |should i )?store|fridge|refrigerat\\w*|batch|inci|full ingredient\\w*|all ingredients|full list|allergen\\w*|patch test\\w*|child\\w*|kids?|clinical\\w*|stud(y|ies)|discount\\w*|coupon\\w*|promo\\w*|offers?|loyalty|international\\w*|outside india|abroad|overseas|retinol|hyaluronic|niacinamide|caffeine|peptide\\w*|other products?|minimum order|puff\\w*|eye bags|bags under|dubai|uae|usa|uk|canada|australia|singapore|nepal|bangladesh|sri lanka|other countr\\w*|teen\\w*|minors?|([1-9]|1[0-7]) ?(years?|yrs?) old|(under|below) (the age of )?1[0-8])\\b"]
     },
     {
       "intent": "fallback",
@@ -477,7 +485,7 @@
     "where_to_apply": {
       "parent": "how_to_use",
       "repeat": "As mentioned, around the under-eye area only, tapped from the inner corner to the outer corner.",
-      "short": "Where: around the under-eye area, from the inner corner to the outer corner.",
+      "short": "around the under-eye area, from the inner corner to the outer corner.",
       "source": "src/sections/FAQ.tsx:11 (under-eye area, inner to outer corner); src/sections/Ritual.tsx:8,13 (tap around the under-eye area; ring or index finger)",
       "replies": [
         "Apply it around the under-eye area:\n• **Where:** the skin under your eyes, from the inner corner to the outer corner\n• **How:** dot a pea-sized amount onto your ring finger and gently tap it in\n• **Other areas:** our site only describes use around the under-eye area, so ask our team before using it anywhere else"
@@ -489,7 +497,7 @@
     "what_to_expect": {
       "parent": "results_timeline",
       "repeat": "As mentioned, it feels light and cooling, dark circles usually look lighter within 2 to 4 weeks of daily use, and if your skin reacts, stop using it.",
-      "short": "What to expect: a light, cooling feel, and lighter-looking dark circles within 2 to 4 weeks of daily use. If your skin reacts, stop using it.",
+      "short": "a light, cooling feel, and lighter-looking dark circles within 2 to 4 weeks of daily use. If your skin reacts, stop using it.",
       "source": "src/sections/FAQ.tsx:7,15,23 (light, cooling, absorbs quickly, 2 to 4 weeks, results vary); server/data/intents.json reaction_handoff (stop using, rinse, see a doctor)",
       "replies": [
         "Here is what to expect when you use it:\n• **When you apply it:** a light, cooling gel that absorbs quickly with no sticky residue\n• **Over time:** with daily use, morning and evening, most customers see dark circles look lighter within 2 to 4 weeks; results vary\n• **If your skin reacts:** stop using it, rinse the area with water and see a doctor if it continues. Our team would like to know, through the [contact page](/contact)"
@@ -699,6 +707,14 @@
       "source": "general definitions in `glossary`; each entry cites what our sources say about the product",
       "replies": ["**{term}** (a general explanation): {definition}"],
       "buttons": ["main_menu"]
+    },
+
+    "term_unknown": {
+      "source": "none: no definition in our sources, so none is given",
+      "replies": [
+        "I don't have a definition for \"{word}\". I can explain the words I use about Eyecojic Under Eye Gel, such as tyrosinase, melanin or antioxidant. For anything else, our team can help: tap Contact Us."
+      ],
+      "buttons": ["contact_us", "key_ingredients", "main_menu"]
     },
 
     "scope_other_area_or_person": {

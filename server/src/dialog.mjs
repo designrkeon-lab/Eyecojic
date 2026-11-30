@@ -12,6 +12,7 @@ import {
   matchSlotValue,
   normalize,
   onlyBrandWords,
+  queryTokens,
   rankIntents,
   shape,
   tokenize,
@@ -28,7 +29,7 @@ export const STRONG_SCORE = 2
 // Two candidates closer than this are ambiguous: ask instead of guessing.
 export const MARGIN = 0.35
 // Intents that are navigation, safety or meta replies: never "repeated", never part of a clarify or multi-part.
-const META = new Set([...SAFETY, 'welcome', 'main_menu', 'thanks', 'fallback', 'clarify', 'out_of_scope', 'comparison_decline'])
+const META = new Set([...SAFETY, 'welcome', 'main_menu', 'thanks', 'fallback', 'clarify', 'out_of_scope', 'comparison_decline', 'term_unknown'])
 const RECENT_MAX = 5
 // A definition question: "what is", "what are", "what does ... mean", "meaning", "define", "kya hai".
 const DEFINE = /^\W*(?:what|wht|wat)\s*(?:is|are|r|'s|s)\b|\bwhats\b|\bwhat\s+(?:does|do)\b.*\bmean\b|\bmeaning\b|\bmeans\b|\bdefine\b|\bdefinition\b|\bexplain\b|\bkya\s+(?:hai|hota|hoti|he|h)\b|\bmatlab\b/
@@ -36,6 +37,8 @@ const DEFINE = /^\W*(?:what|wht|wat)\s*(?:is|are|r|'s|s)\b|\bwhats\b|\bwhat\s+(?
 const DEFINE_REST = new Set(['mean', 'meaning', 'define', 'definition', 'explain', 'hota', 'hoti', 'he', 'h', 'now', 'again', 'exactly', 'actually', 'word', 'term', 'matlab', 'whats', 'pl', 'pls', 'plz', 'simple', 'word', 'mea', 'kind', 'thing'])
 // "what is this now", "what does that mean": a definition question about the previous term (shape form).
 const PRONOUN_DEFINE = /^(?:what\s+(?:is|are|s|does)\s+it|it\s+means?|whats\s+it|it\s+kya\s+(?:hai|hota))(?:\s+mean)?(?:\s+(?:now|again|exactly))?$/
+// Words shaped like ingredient names (retinol, niacinamide, squalane, caffeine, hyaluronic, peptide, acid).
+const INGREDIENT_LIKE = /^[a-z]{4,}(?:ol|ide|ides|ine|ate|ane|ene|one|yl|ase|ic|in|ins|oid|oids)$|^(?:acid|acids|oil|oils|extract|peptides?)$/
 // A message about using or applying it, for the "where" aspect without a previous topic.
 const USE_CONTEXT = /\b(?:apply|use|put|lag\w+|it|this|gel|cream|face|skin|eyes?)\b/
 const CONJUNCTION = /\b(?:and|aur|plus|also|n)\b|&|,/
@@ -159,7 +162,7 @@ export function createDialog(data = loadIntents()) {
     const qualifier = out.qualifier ?? (id === 'scope_other_area_or_person' ? scopeTarget(text).replace(/\W+/g, '_') : button ? '' : aspectOf(text)?.id ?? '')
     delete out.qualifier
     const key = qualifier ? `${id}:${qualifier}` : id
-    if (!META.has(id) && !out.state.slot && state.recent.includes(key)) {
+    if (!META.has(id) && !out.state.slot && !qualifier.startsWith('and_') && state.recent.includes(key)) {
       const variant = id === 'term_definition' ? `As mentioned, in general terms: ${glossary[out.state.term]?.short ?? ''}` : intentOf(id)?.repeat
       if (variant) out.messages = [{ text: fill(variant, out.state.slots ?? {}) }]
     }
@@ -206,6 +209,14 @@ export function createDialog(data = loadIntents()) {
     // 4. "What is tyrosinase?", "melanin?", "what is this now" (after a definition): a general definition.
     const term = askedTerm(text, state)
     if (term) return defineTerm(term, state)
+    // "What is retinol?" with no glossary entry: say so honestly, never the previous answer.
+    const unknown = unknownTerm(text)
+    if (unknown) {
+      const res = enter('term_unknown', { slotValues: state.slots })
+      res.messages = res.messages.map((m) => ({ text: m.text.replace('{word}', unknown) }))
+      res.qualifier = unknown.replace(/\W+/g, '_').slice(0, 40)
+      return res
+    }
 
     // 5. Comparisons, scope, known gaps, out-of-scope, greetings, thanks.
     const rule = matchRule(text, rules)
@@ -222,6 +233,11 @@ export function createDialog(data = loadIntents()) {
 
     // 6-. The aspect asked ("where", "what happens if") picks the specific answer when the message has no strong
     // topic of its own or its topic is one the aspect applies to. "where" also needs a use or product context.
+    // 6b. Two things asked at once ("price and delivery", "where and when to apply"): both answered, in the
+    // order asked, one short block each.
+    const parts = multiPart(text, ranked)
+    if (parts) return answerParts(parts, state)
+
     const aspect = aspectOf(text)
     if (aspect?.route && intentOf(aspect.route)) {
       const own = best && best.score >= STRONG_SCORE ? best.intent : null
@@ -236,14 +252,6 @@ export function createDialog(data = loadIntents()) {
     }
 
     if (best && best.score >= MIN_SCORE) {
-      // 6b. Two topics asked at once ("price and delivery"): answer the first mentioned, offer the other first.
-      const multi = multiPart(text, ranked)
-      if (multi) {
-        const res = go(multi[0])
-        const extra = toButton(multi[1])
-        res.buttons = [extra, ...res.buttons.filter((b) => b.value !== extra.value)].slice(0, Math.max(3, res.buttons.length))
-        return res
-      }
       // 6c. Two close candidates: ask which one.
       if (second && !META.has(best.intent) && !META.has(second.intent) && second.score >= MIN_SCORE && best.score - second.score < MARGIN) return clarify([best.intent, second.intent], state)
       return go(best.intent)
@@ -302,6 +310,25 @@ export function createDialog(data = loadIntents()) {
     return null
   }
 
+  // A definition question about a word Minerva has no definition for: one to three words that are not in the
+  // vocabulary (typos corrected). Ingredient-like words ("retinol", "niacinamide", "hyaluronic acid") count even
+  // when a known-gap rule mentions them; any other word only when no rule or topic matches. Questions about
+  // "your/my/our" something are not term questions. Returns the word(s), letters only, or null.
+  function unknownTerm(text) {
+    const t = normalize(text)
+    if (!DEFINE.test(t) || /\b(?:your|my|our|you|we)\b/.test(t)) return null
+    const subject = (t.match(/[a-z0-9]+/g) ?? []).filter((w) => {
+      const toks = tokenize(w, synonyms)
+      return toks.length && !DEFINE_REST.has(toks[0]) && !/^(?:what|whats|is|are|does|do|mean|means|meaning|define|kya|hai|hota|hoti)$/.test(w)
+    })
+    if (!subject.length || subject.length > 3) return null
+    // "acid" and "oil" alone do not make a known word ("hyaluronic acid" is not kojic acid).
+    if (queryTokens(subject.join(' '), utterances, synonyms).some((x) => utterances.vocab.has(x) && !/^(?:acid|oil)$/.test(x))) return null
+    const ingredientLike = subject.every((w) => INGREDIENT_LIKE.test(w))
+    if (!ingredientLike && (matchRule(text, rules) || rank(text).length)) return null
+    return subject.join(' ').slice(0, 40)
+  }
+
   function defineTerm(key, state) {
     const g = glossary[key]
     const template = intents.term_definition?.replies?.[0] ?? '**{term}**: {definition}'
@@ -314,16 +341,43 @@ export function createDialog(data = loadIntents()) {
   }
 
   // Strong, separate evidence for two topics joined by "and" / "&" / ",".
+  // Two aspects ("where and when to apply"), or the two strongest topics with separate evidence ("price and
+  // delivery"), joined by "and" / "&" / ",". Returns the two intents in the order they were asked.
   function multiPart(text, ranked) {
     const t = normalize(text)
     if (!CONJUNCTION.test(t)) return null
-    const strong = ranked.filter((c) => c.score >= STRONG_SCORE && c.tokens.size && !META.has(c.intent))
+    // An aspect is placed at its `keyword` when its pattern starts with a look-ahead.
+    const asked = aspects
+      .filter((a) => a.re.test(t) && intentOf(a.route))
+      .map((a) => ({ intent: a.route, at: t.search(a.keyword ? new RegExp(a.keyword, 'i') : a.re) }))
+    if (asked.length >= 2) return asked.sort((x, y) => x.at - y.at).slice(0, 2).map((x) => x.intent)
+    // Evidence is matched words or a question-shape cue ("how much is it"); a cue counts from where it matched.
+    const strong = ranked.filter((c) => c.score >= STRONG_SCORE && (c.tokens.size || c.at < Infinity) && !META.has(c.intent))
     if (strong.length < 2) return null
     const [a, b] = strong
     if ([...a.tokens].some((x) => b.tokens.has(x))) return null
-    if (intents[a.intent]?.parent === b.intent || intents[b.intent]?.parent === a.intent) return null
-    const pos = (c) => Math.min(...[...c.tokens].map((x) => { const i = t.search(new RegExp(`\\b${x}`)); return i < 0 ? Infinity : i }))
+    const pos = (c) => Math.min(c.at ?? Infinity, ...[...c.tokens].map((x) => { const i = t.search(new RegExp(`\\b${x}`)); return i < 0 ? Infinity : i }))
     return pos(a) <= pos(b) ? [a.intent, b.intent] : [b.intent, a.intent]
+  }
+
+  // The short form of an answer, for multi-part replies: `short`, else the repeat variant without "As mentioned".
+  function shortOf(id) {
+    const i = intentOf(id)
+    const s = i?.short ?? i?.repeat?.replace(/^As mentioned[,:]?\s*/, '') ?? replies(id)[0] ?? ''
+    return s.charAt(0).toUpperCase() + s.slice(1)
+  }
+
+  function answerParts(ids, state) {
+    const [a, b] = ids
+    const label = (id) => toButton(id).label
+    const first = enter(a, { slotValues: state.slots })
+    return {
+      messages: ids.map((id) => ({ text: `**${label(id)}:** ${shortOf(id)}` })),
+      // The second topic's button first, so its full answer is one tap away.
+      buttons: [toButton(b), toButton(a), ...first.buttons.filter((x) => x.value !== a && x.value !== b)].slice(0, 3),
+      state: first.state,
+      qualifier: `and_${b}`,
+    }
   }
 
   function clarify(ids, state, { weak = false } = {}) {

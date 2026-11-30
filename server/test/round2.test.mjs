@@ -214,3 +214,73 @@ test('no utterance collapses to a single generic, domain or product word', () =>
       if (content.length === 1 && weak.has(content[0].replace(/(ing|es|s)$/, ''))) assert.ok(allowed.has(`${id}:${content[0].replace(/(es|s)$/, '')}`) || allowed.has(`${id}:${content[0]}`), `${id}: "${u}" collapses to "${content[0]}"`)
     }
 })
+
+// Iteration 6: glossary, unknown terms, scope, multi-part blocks.
+test('glossary definitions are general, marked as such, and only restate sourced product facts', () => {
+  for (const [q, word] of [['what is melanin', /pigment/], ['define paraben', /preservatives/], ['what does vegan mean', /animals/], ['what is spf', /sun protection factor/], ['hyperpigmentation kya hota hai', /darker/], ['what does cruelty free mean', /not tested on animals/]]) {
+    const r = say(q)
+    assert.equal(r.state.intent, 'term_definition', q)
+    assert.match(all(r), /a general explanation/, q)
+    assert.match(all(r), word, q)
+  }
+  assert.match(all(say('what is spf')), /does not say that the gel contains SPF/)
+  for (const [key, g] of Object.entries(dialog.data.glossary)) assert.ok(g.source && g.short && g.label, key)
+  // A product question that mentions a glossary word is not a definition question.
+  assert.equal(say('is it paraben free').state.intent, 'formula_claims')
+  assert.equal(say('is it vegan').state.intent, 'formula_claims')
+  assert.equal(say('does it have spf').state.intent, 'fallback')
+  assert.equal(say('what is kojic acid').state.intent, 'kojic_acid')
+})
+
+test('an unknown term gets "no definition" and Contact, never the previous answer', () => {
+  const prev = say('what is kojic acid')
+  for (const q of ['what is retinol', 'what is ceramide?', 'what is hyaluronic acid', 'what are peptides']) {
+    const r = say(q, prev.state)
+    assert.equal(r.state.intent, 'term_unknown', q)
+    assert.match(all(r), /I don't have a definition for "/)
+    assert.ok(r.buttons.some((b) => b.value === 'contact_us'))
+    assert.doesNotMatch(all(r), /As mentioned|Kojic acid is the main/)
+  }
+  // The echoed word is plain letters only.
+  assert.doesNotMatch(all(say('what is [x](https://evil.example)')), /\]\(https:\/\/evil/)
+  // Known gaps stay the honest fallback with the team handoff.
+  for (const q of ['what is the expiry date', 'can i use it with retinol']) assert.equal(say(q).handoff?.category, 'unanswered', q)
+})
+
+test('scope: other areas and other people get the under-eye answer and Contact', () => {
+  const rows = { 'can i use it on my lips': /the lips/, 'is it ok for children': /children or teenagers/, 'can my 10 year old use it': /children or teenagers/, 'can i apply it on broken skin': /broken or cut skin/, 'can it go in my eyes': /inside the eye/, 'is it fine on the whole face': /the rest of the face/, 'can i use it on my elbows': /the elbows/ }
+  for (const [q, target] of Object.entries(rows)) {
+    const r = say(q)
+    assert.equal(r.state.intent, 'scope_other_area_or_person', q)
+    assert.match(all(r), target, q)
+    assert.match(all(r), /under-eye area/)
+  }
+  // Sourced groups keep their sourced answer; safety still wins.
+  assert.equal(say('can men use it').state.intent, 'suitable_for')
+  assert.equal(say('can i use it while pregnant').handoff?.category, 'medical')
+  assert.equal(say('my lips are burning after using it').handoff?.category, 'reaction')
+  assert.equal(say('recommend a lip balm for me').state.intent, 'out_of_scope')
+})
+
+test('multi-part questions are answered in order, one short block each', () => {
+  const r = say('how much is it and when will it arrive')
+  assert.equal(r.messages.length, 2)
+  assert.match(r.messages[0].text, /^\*\*Price:\*\*.*349/)
+  assert.match(r.messages[1].text, /^\*\*Delivery:\*\*.*business days/)
+  const w = say('where and when to apply')
+  assert.match(w.messages[0].text, /^\*\*Where to apply:\*\*.*under-eye/)
+  assert.match(w.messages[1].text, /^\*\*Morning or night:\*\*.*morning/)
+  const k = say('kojic acid and vitamin e')
+  assert.deepEqual(k.messages.map((m) => m.text.match(/^\*\*([^*]+):/)[1]), ['Kojic Acid', 'Vitamin E'])
+  for (const x of [r, w, k]) {
+    assert.ok(x.buttons.length <= 3)
+    assert.ok(all(x).length < 400, 'short blocks')
+    assert.doesNotMatch(all(x), /As mentioned/)
+  }
+})
+
+test('"when to apply" is its own aspect', () => {
+  assert.equal(say('when should i apply it').state.intent, 'morning_or_night')
+  assert.equal(say('when will i see results').state.intent, 'results_timeline')
+  assert.equal(say('when will it be delivered').state.intent, 'shipping')
+})

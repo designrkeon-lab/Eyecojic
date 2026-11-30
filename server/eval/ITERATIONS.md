@@ -351,3 +351,34 @@ Sessions: "As mentioned" for a different question 0 (was 3), same block twice 0 
 Dev duplicates are one multi-part question ("how much is it and when will it arrive") answered as delivery, so
 it shares the delivery reply; fixed in iteration 6. Remaining dev misses: unknown terms (iteration 6) and the
 two multi-part cases. `npm test` 64 pass, eval and smoke pass.
+
+## Iteration 6: unknown terms, multi-part blocks, "when" aspect, scope breadth, client facts
+
+- **Unknown terms** (`term_unknown`): a definition question ("what is", "meaning", "define", "kya hai") about
+  one to three words that are not in the vocabulary (typos corrected) gets "I don't have a definition for
+  "<word>"" with Contact Us, never the previous answer. Ingredient-shaped words (retinol, niacinamide,
+  ceramide, peptides, hyaluronic acid) count even though a known-gap rule mentions them; other words only when
+  no rule or topic matches; "what is your ..." is never a term question. The echoed word is letters and
+  digits only. Known gaps ("what is the expiry date", "can I use it with retinol") stay the honest fallback.
+- **Multi-part questions are answered in order, one short block each** (`**Price:** ...`, `**Delivery:** ...`),
+  using each intent's `short` text or its repeat variant without "As mentioned". Parts are two aspects ("where
+  and when to apply") or the two strongest topics with separate evidence (matched words or a question-shape
+  cue). The parent/child restriction was dropped, so "kojic acid and vitamin e" answers both. The second
+  topic's button comes first, for its full answer. "delivery and returns" is still the one combined topic.
+- **"when" aspect**: "when should I apply", "what time of day" -> morning_or_night (results and delivery "when"
+  questions are unchanged).
+- Cue: "how much is it / does it / for one" favours price (not "how much should I take each time").
+- Scope: a named body part is echoed ("the elbows", "the neck"); "lips" left the gap rule (the scope rule
+  handles it), so "recommend a lip balm" is out of scope again.
+- `NEEDS_CLIENT_FACTS.md` rewritten with a suggested-wording column: other areas, eyelids and inside the eye,
+  broken skin, minimum age, use with other products, SPF, plus the round 1 gaps, the reaction advice reused in
+  "what to expect", and a request to review the glossary wording.
+
+| set | acc | relevance | vague | in->fallback | out->product | duplicates | safety | unlinked |
+|---|---|---|---|---|---|---|---|---|
+| legacy | 100.0% | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% | 100.0% | 0 |
+| dev | 100.0% | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% | 100.0% | 0 |
+| sessions | 100.0% | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% | 100.0% | 0 |
+
+Dev duplicates fell from 4.2% to 0% (the multi-part price question). `npm test` 69 pass, eval, smoke and
+`--strict` (without held-out) pass.
