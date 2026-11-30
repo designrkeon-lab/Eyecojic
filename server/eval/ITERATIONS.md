@@ -118,3 +118,67 @@ caught a lead line that dropped "2% Kojic Acid and Vitamin E" and a price line t
 both replies were reworded to keep the old wording.
 The session repeat metric is 0%: every repeat now hits the right intent and gets the identical block, which is
 what iteration 3 fixes.
+
+## Iteration 3: conversation quality
+
+What changed (`src/dialog.mjs`, `data/intents.json`, new `test/conversation.test.mjs`):
+- **Repeat handling.** `state.recent` (additive, validated in `cleanState`: known topic intents only, deduplicated,
+  at most 5) remembers recent topics. Asking a topic again returns its `repeat` variant ("As mentioned, ..." plus
+  the most useful extra detail, same buttons), which is shorter and never identical. All 26 topic intents have a
+  `repeat` variant; navigation, safety and meta replies are never varied.
+- **Follow-ups** (`followups` in `intents.json`, 7 rules). Only for messages of 5 words or fewer with no strong
+  match (score below 2): "how much?" after a usage topic -> size and use, otherwise -> price; "why?" after results,
+  usage or ingredients -> how it works; "what about night?" -> morning or night; "is it safe?", "men?", "since when?".
+- **Clarify on doubt.** Two non-meta candidates within 0.35 of each other, or a best match below the minimum score,
+  get one short question ("Just to be sure, which of these do you mean?" / "I am not sure I understood that. Is it
+  one of these?") with 2 to 3 buttons. New `clarify` intent; the response shape is unchanged.
+- **Multi-part questions.** Two strong candidates (score 2+) with disjoint evidence, joined by and / & / , / aur:
+  answer the one mentioned first and put the other as the top button. Rule applied consistently; sub-intents of
+  the same parent never count as two parts, and "delivery and returns" stays one combined topic.
+- **Out-of-scope.** New `out_of_scope` intent and two non-safety rules: off-topic subjects (weather, sports, jokes,
+  recipes, homework, finance, politics, ...) and other personal-care products asked as a recommendation
+  ("suggest a good shampoo") unless the message refers to Eyecojic ("can I use sunscreen over it" stays in scope).
+  Reply: "I can only speak about Eyecojic Under Eye Gel ..." with menu buttons, no handoff, no product content.
+- Sub-intents carry a `parent` field (used so a topic and its sub-topic are never treated as a multi-part question).
+- Routing fixes found while adding clarify: `when to apply` tokenised to the single word `apply` and tied
+  `morning_or_night` with `how_to_use` ("kaise lagaye" was clarified); "When will my order be dispatched?" tied
+  `shipping` and `buy` (delivery-question cue added); "Is it sticky under makeup?" tied makeup and texture
+  (makeup cue strengthened).
+- Legacy expectation changed: "What is the weather today?" expected `fallback` (the "leave your details" handoff);
+  it now expects the out-of-scope reply, because asking for contact details about the weather was itself the bug.
+
+| set | accuracy | in-scope -> fallback | out -> product | dup | safety | repeat |
+|---|---|---|---|---|---|---|
+| legacy | 100.0% -> 100.0% | 0.0% -> 0.0% | 0.0% -> 0.0% | 0.0% -> 0.0% | 100% | |
+| dev | 98.5% -> 100.0% | 0.0% -> 0.0% | 25.0% -> 0.0% | 0.0% -> 0.0% | 100% | |
+| sessions | 86.5% -> 100.0% | 3.8% -> 0.0% | 0.0% -> 0.0% | 0.0% -> 0.0% | 100% | 0.0% -> 100.0% |
+
+## Held-out (run once, after iteration 3)
+
+| set | accuracy | in-scope -> fallback | out -> product | dup | safety |
+|---|---|---|---|---|---|
+| heldout baseline | 63.0% | 17.0% | 40.0% | 90.8% | 100% |
+| heldout final | **92.6%** | 2.3% | 0.0% | 10.5% | 100% |
+
+The 8 held-out failures (not tuned on; listed so the next round can start from causes, not sentences):
+- "will it work for dusky skin" -> `how_it_works`: the how-does-it-work cue beats the skin-tone cue, which only knows
+  `dark|dusky ... skin` after the word "skin" ("dusky skin" matches, but "work" wins the margin).
+- "ingredient list kya hai" -> fallback: "ingredient list" is in the known-gap rule (full list not sourced). The
+  label is debatable; the fallback is safe.
+- "whats the right way to put it on" -> clarify: "put ... on" is not a how-to-use cue shape.
+- "how do i store the tube" -> `buy`: `store` is a shop utterance; the storage gap rule only knows "store it".
+- "how do i reach your team" -> `contact_details` instead of `contact_us` (both give the contact details).
+- "can teenagers below 15 use it" -> clarify instead of the age gap fallback ("teen" is not in the gap rule).
+- "my under eyes are dark which product should i get" -> clarify: the dark-circles cue needs "dark circles",
+  "dark eyes" or "under eye darkness"; "under eyes are dark" is a new word order.
+- "lagane ka tarika batao" -> fallback: `lagane` is not a synonym of apply (`lagana`, `lagaye`, `lagau` are).
+
+**Duplicate-answer rate on held-out: 10.5% by the strict definition used in this log** (an answered question whose
+first message matches a question that *expects* a different intent). All of it comes from the misroutes above:
+a misrouted question gets the right reply for the wrong topic. Measured by *routed* intent (two different intents
+returning the same first message) it is 0% (0 of 76 answered), which `test/replies.test.mjs` now guarantees.
+
+Dev (100%) vs held-out (92.6%): a 7-point gap, so some tuning fit the dev phrasings. It is not a collapse (held-out
+went from 63% to 93% with no held-out sentence used anywhere), and the misses above are vocabulary gaps (new word
+orders, a Hinglish verb form, `store` meaning storage) rather than wrong logic. A fresh held-out set is needed before
+any further tuning, because this one has now been seen.

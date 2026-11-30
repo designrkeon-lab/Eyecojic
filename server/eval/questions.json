@@ -225,7 +225,7 @@
  },
  {
   "q": "What is the weather today?",
-  "expectIntent": "fallback"
+  "expectOutOfScope": true
  },
  {
   "q": "thanks",

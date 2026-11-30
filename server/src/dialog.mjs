@@ -10,6 +10,7 @@ import {
   matchLabel,
   matchRule,
   matchSlotValue,
+  normalize,
   onlyBrandWords,
   rankIntents,
 } from './matcher.mjs'
@@ -20,6 +21,14 @@ export const INTENTS_FILE = join(dirname(fileURLToPath(import.meta.url)), '..', 
 const SAFETY = new Set(['reaction_handoff', 'medical_handoff', 'order_handoff', 'human_handoff'])
 // Below this score a keyword match is too weak to answer as fact.
 export const MIN_SCORE = 0.9
+// Below this score a short message may be a follow-up to the previous topic ("how much?", "why?").
+export const STRONG_SCORE = 2
+// Two candidates closer than this are ambiguous: ask instead of guessing.
+export const MARGIN = 0.35
+// Intents that are navigation, safety or meta replies: never "repeated", never part of a clarify or multi-part.
+const META = new Set([...SAFETY, 'welcome', 'main_menu', 'thanks', 'fallback', 'clarify', 'out_of_scope', 'comparison_decline'])
+const RECENT_MAX = 5
+const CONJUNCTION = /\b(?:and|aur|plus|also|n)\b|&|,/
 
 export function loadIntents(file = INTENTS_FILE) {
   return JSON.parse(readFileSync(file, 'utf8'))
@@ -31,6 +40,7 @@ export function createDialog(data = loadIntents()) {
   const utterances = compileUtterances(intents, synonyms)
   const cues = compileCues(data.cues)
   const rank = (text, state = {}) => rankIntents(text, utterances, synonyms, { cues, preferred: state.intent })
+  const followups = (data.followups ?? []).map((f) => ({ ...f, re: new RegExp(f.pattern, 'i') }))
 
   const toButton = (b) => (typeof b === 'string' ? { label: labels[b] ?? b, value: b } : { label: b.label, value: b.value })
 
@@ -102,6 +112,16 @@ export function createDialog(data = loadIntents()) {
     const state = cleanState(rawState)
     text = String(text ?? '').slice(0, 500)
     button = String(button ?? '').slice(0, 100)
+    const out = route(text, button, state)
+    const id = out.state.intent
+    // Same topic again: a shorter variant instead of the identical block.
+    if (!META.has(id) && !out.state.slot && state.recent.includes(id) && intents[id]?.repeat)
+      out.messages = [{ text: fill(intents[id].repeat, out.state.slots ?? {}) }]
+    out.state.recent = [...state.recent.filter((x) => x !== id), id].filter((x) => !META.has(x)).slice(-RECENT_MAX)
+    return out
+  }
+
+  function route(text, button, state) {
 
     // 1. Buttons: exact ids only.
     if (button) {
@@ -141,14 +161,71 @@ export function createDialog(data = loadIntents()) {
     if (label) return enter(label.value, { slotValues: state.slots })
 
     // 6. Weighted keyword scoring with question-type cues; ties go to the current intent.
-    const [best] = rank(text, state)
-    if (best && best.score >= MIN_SCORE) return enter(best.intent, { text, slotValues: state.slots })
+    const ranked = rank(text, state)
+    const [best, second] = ranked
+    const go = (id) => enter(id, { text, slotValues: state.slots })
+
+    // 6a. A short, weak message is read against the previous topic ("how much?", "why?", "what about night?").
+    if (state.intent && words(text) <= 5 && (!best || best.score < STRONG_SCORE)) {
+      const f = followUp(text, state.intent)
+      if (f) return go(f)
+    }
+
+    if (best && best.score >= MIN_SCORE) {
+      // 6b. Two topics asked at once ("price and delivery"): answer the first mentioned, offer the other first.
+      const multi = multiPart(text, ranked)
+      if (multi) {
+        const res = go(multi[0])
+        const extra = toButton(multi[1])
+        res.buttons = [extra, ...res.buttons.filter((b) => b.value !== extra.value)].slice(0, Math.max(3, res.buttons.length))
+        return res
+      }
+      // 6c. Two close candidates: ask which one.
+      if (second && !META.has(best.intent) && !META.has(second.intent) && second.score >= MIN_SCORE && best.score - second.score < MARGIN) return clarify([best.intent, second.intent], state)
+      return go(best.intent)
+    }
 
     // A message that only names the product ("eyecojic?", "the gel") gets the product overview.
     if (onlyBrandWords(text, synonyms)) return enter('product', { slotValues: state.slots })
 
+    // 6d. A weak match is not answered as fact: ask whether it is what they meant.
+    if (best) return clarify([best.intent, second?.intent].filter(Boolean), state, { weak: true })
+
     // 7. Anything else.
     return enter('fallback', { text })
+  }
+
+  const words = (t) => (String(t).match(/[a-z0-9\u0900-\u097f]+/gi) ?? []).length
+
+  function followUp(text, prev) {
+    const t = normalize(text)
+    for (const f of followups) {
+      if (f.after && !f.after.includes(prev)) continue
+      if (f.re.test(t) && f.intent !== prev && intents[f.intent]) return f.intent
+    }
+    return null
+  }
+
+  // Strong, separate evidence for two topics joined by "and" / "&" / ",".
+  function multiPart(text, ranked) {
+    const t = normalize(text)
+    if (!CONJUNCTION.test(t)) return null
+    const strong = ranked.filter((c) => c.score >= STRONG_SCORE && c.tokens.size && !META.has(c.intent))
+    if (strong.length < 2) return null
+    const [a, b] = strong
+    if ([...a.tokens].some((x) => b.tokens.has(x))) return null
+    if (intents[a.intent]?.parent === b.intent || intents[b.intent]?.parent === a.intent) return null
+    const pos = (c) => Math.min(...[...c.tokens].map((x) => { const i = t.search(new RegExp(`\\b${x}`)); return i < 0 ? Infinity : i }))
+    return pos(a) <= pos(b) ? [a.intent, b.intent] : [b.intent, a.intent]
+  }
+
+  function clarify(ids, state, { weak = false } = {}) {
+    const c = intents.clarify
+    return {
+      messages: [{ text: weak ? (c.weak ?? c.replies[0]) : c.replies[0] }],
+      buttons: [...new Set([...ids, ...(weak ? ['main_menu'] : [])])].map(toButton).slice(0, 3),
+      state: { intent: 'clarify', slots: state.slots },
+    }
   }
 
   function intentForSlot(name) {
@@ -156,8 +233,10 @@ export function createDialog(data = loadIntents()) {
   }
 
   function cleanState(s) {
-    const out = { intent: undefined, slot: undefined, slots: {} }
+    const out = { intent: undefined, slot: undefined, slots: {}, recent: [] }
     if (!s || typeof s !== 'object') return out
+    if (Array.isArray(s.recent))
+      out.recent = [...new Set(s.recent.filter((x) => typeof x === 'string' && intents[x] && !META.has(x)))].slice(-RECENT_MAX)
     if (typeof s.intent === 'string' && intents[s.intent]) out.intent = s.intent
     if (typeof s.slot === 'string' && slots[s.slot]) out.slot = s.slot
     if (s.slots && typeof s.slots === 'object')
