@@ -35,6 +35,10 @@
     "lagau": "apply",
     "lagana": "apply",
     "lagaun": "apply",
+    "lagane": "apply",
+    "lagate": "apply",
+    "lagayein": "apply",
+    "lagaen": "apply",
     "istemal": "use",
     "daam": "price",
     "keemat": "price",
@@ -68,15 +72,15 @@
 
   "_cues": "Question-type cues: a regex over the lower-cased message that raises or lowers candidate intents in keyword scoring. Safety rules run before these and are not affected.",
   "cues": [
-    { "pattern": "\\bhow\\s+(?:do|to|should|can|shall|would)?\\s*(?:i|we|you)?\\s*(?:use|apply|put|wear|lagau|lagaye)\\b|\\b(?:steps?|method|way|tarika|instructions?|directions?)\\b.*\\b(?:use|apply|lagan\\w*|put)\\b|\\bapplication\\b|\\b(?:tap|rub|massage)\\b|\\bhow\\s+much\\s+should\\s+i\\s+(?:use|apply)\\b|\\bwhen\\s+(?:should|do)\\s+i\\s+(?:use|apply)\\b", "boost": { "how_to_use": 2.5 } },
+    { "pattern": "\\bhow\\s+(?:do|to|should|can|shall|would)?\\s*(?:i|we|you)?\\s*(?:use|apply|put|wear|lagau|lagaye)\\b|\\b(?:steps?|method|way|tarika|instructions?|directions?)\\b.*\\b(?:use|apply|lagan\\w*|put)\\b|\\bapplication\\b|\\b(?:tap|rub|massage)\\b|\\bhow\\s+much\\s+should\\s+i\\s+(?:use|apply)\\b|\\bwhen\\s+(?:should|do)\\s+i\\s+(?:use|apply)\\b|\\bput\\s+(?:it|this|the\\s+gel)\\s+on\\b|\\b(?:right|correct|proper)\\s+way\\b|\\btarika\\b", "boost": { "how_to_use": 2.5 } },
     { "pattern": "\\b(?:make\\s*up|concealer|foundation|primer)\\b", "boost": { "use_under_makeup": 2, "texture_feel": -2 } },
     { "pattern": "\\b(?:which|what)\\s+(?:company|brand|firm)\\b|\\bwho\\s+(?:makes|made|manufactures?|owns|produces|is behind)\\b|\\bbelongs?\\s+to\\b|\\bparent\\s+company\\b|\\bkis\\s+company\\b|\\bmade\\s+by\\b|\\bmanufactur\\w*", "boost": { "brand_about": 4, "about_us": -2, "heritage": -1 } },
     { "pattern": "\\bhow\\s+long\\b.*\\b(?:last|lasts|finish|run out|stay)\\b|\\b(?:last|lasts)\\b.*\\b(?:month|week|day)s?\\b|\\bhow\\s+much\\s+(?:quantity|product|gel)\\b|\\b(?:grams?|ml|net weight|quantity)\\b|\\bsize\\b", "boost": { "quantity_and_duration": 3.5, "results_timeline": -3, "size_price": -1 } },
     { "pattern": "\\b(?:how\\s+(?:long|soon|many\\s+(?:days|weeks))|when|kab|kitne\\s+din|time\\s+taken|after\\s+how)\\b.*\\b(?:results?|work|see|visible|difference|change|effect|show|dikh\\w*|reduce)\\b|\\b(?:results?|effect)\\b.*\\b(?:kab|kitne|how\\s+(?:long|soon))\\b|\\bno\\s+(?:change|difference|result)", "boost": { "results_timeline": 2.5, "shipping": -2 } },
-    { "pattern": "\\bcan\\s+(?:men|man|guys|boys|male|males|women|woman|girls|ladies|anyone|everyone)\\b|\\b(?:for|suit\\w*)\\s+(?:men|women|guys|everyone|all|anyone)\\b|\\b(?:women|men)\\s+(?:only|too)\\b|\\bwho\\s+can\\s+use\\b|\\banyone\\s+can\\b|\\b(?:all|any|every)\\s+skin\\s+types?\\b|\\b(?:oily|dry|combination|normal|dark|dusky|fair)\\s+skin\\b|\\bskin\\s+tone\\b.*\\b(?:work|suit|ok)\\b", "boost": { "suitable_for": 3, "how_to_use": -2, "get_recommendations": -2, "suitability_sensitive_skin": -1 } },
+    { "pattern": "\\bcan\\s+(?:men|man|guys|boys|male|males|women|woman|girls|ladies|anyone|everyone)\\b|\\b(?:for|suit\\w*)\\s+(?:men|women|guys|everyone|all|anyone)\\b|\\b(?:women|men)\\s+(?:only|too)\\b|\\bwho\\s+can\\s+use\\b|\\banyone\\s+can\\b|\\b(?:all|any|every)\\s+skin\\s+types?\\b|\\b(?:oily|dry|combination|normal|dark|dusky|fair)\\s+skin\\b|\\bskin\\s+tone\\b.*\\b(?:work|suit|ok)\\b", "boost": { "suitable_for": 3, "how_to_use": -2, "get_recommendations": -2, "suitability_sensitive_skin": -1, "how_it_works": -2 } },
     { "pattern": "\\bhow\\s+(?:often|frequently|many\\s+times|regularly)\\b|\\b(?:times|baar)\\s+(?:a|per)?\\s*day\\b|\\bkitni\\s+baar\\b|\\btwice\\b|\\bonce\\b|\\b(?:every|each)\\s+day\\b|\\bdaily\\b", "boost": { "how_often": 3, "how_to_use": -1, "morning_or_night": -1 } },
     { "pattern": "\\b(?:morning|night|evening|bedtime|sleep\\w*|day\\s*time|during\\s+the\\s+day|raat|subah|best\\s+time)\\b", "boost": { "morning_or_night": 2.5 } },
-    { "pattern": "\\b(?:what|which|kya|suggest|recommend|best|should\\s+i\\s+(?:use|apply|get|buy))\\b.*\\bdark\\s*circles?\\b|\\bdark\\s*circles?\\b.*\\b(?:what|which|kya|suggest|recommend|should|lagau|help)\\b|\\bpanda\\s+eyes\\b|\\bunder\\s*eye\\s+darkness\\b|\\bdark\\s+(?:under\\s*)?eyes\\b|\\bi\\s+have\\s+dark\\s*circles?\\b", "boost": { "which_product": 3.5, "product": -1, "get_recommendations": -1 } },
+    { "pattern": "\\b(?:what|which|kya|suggest|recommend|best|should\\s+i\\s+(?:use|apply|get|buy))\\b.*\\bdark\\s*circles?\\b|\\bdark\\s*circles?\\b.*\\b(?:what|which|kya|suggest|recommend|should|lagau|help)\\b|\\bpanda\\s+eyes\\b|\\bunder\\s*eye\\s+darkness\\b|\\bdark\\s+(?:under\\s*)?eyes\\b|\\bi\\s+have\\s+dark\\s*circles?\\b|\\bunder\\s*eyes?\\s+(?:are|is|look|looks|r)\\s+(?:dark|black)\\b|\\b(?:which|what)\\s+(?:product|cream|gel|one)\\s+should\\s+i\\b", "boost": { "which_product": 3.5, "product": -1, "get_recommendations": -1 } },
     { "pattern": "\\b(?:how\\s+(?:does|do|will|would|it|exactly)|does\\s+it|will\\s+it|can\\s+it|kaise)\\b.*\\b(?:work|help|reduce|remove|cure|fade|lighten|go\\s+away|kaam)\\b|\\b(?:actually|really|honestly)\\s+(?:work|reduce)|\\bpigment\\w*", "boost": { "how_it_works": 3.5, "which_product": -3, "results_timeline": -1, "product": -1 } },
     { "pattern": "\\b(?:vegan|paraben\\w*|cruelty|animals?|harsh\\s+chemicals?)\\b", "boost": { "formula_claims": 3, "suitability_sensitive_skin": -1 } },
     { "pattern": "\\b(?:tell\\s+me|know(?:\\s+more)?|all)\\s+about\\s+(?:eyecojic|you|your\\s+company|the\\s+company|the\\s+brand)\\b|\\bwhat\\s+is\\s+eyecojic\\s+(?:all\\s+)?about\\b|\\bwho\\s+are\\s+you\\b|\\bstand\\s+for\\b|\\bmission\\b", "boost": { "about_us": 3 } },
@@ -88,6 +92,9 @@
     { "pattern": "\\b(?:details?|info|information|overview|describe|description|benefits?)\\b", "boost": { "product": 1.5 } },
     { "pattern": "\\bis\\s+(?:it|this|the\\s+gel)\\s+safe\\b|\\bsafe\\s+(?:for|to|near)\\b|\\bgentle\\b|\\bside\\s*effects?\\b|\\breacts?\\s+easily\\b", "boost": { "suitability_sensitive_skin": 3, "how_to_use": -1, "how_often": -2 } },
     { "pattern": "\\bkitn[ae]\\s+(?:ka|ki|ke|price|paise|rupa\\w*|rs)\\b|\\bkitne\\s+(?:paise|rupa\\w*)\\b|\\brate\\s+kya\\b|\\bhow\\s+much\\s+(?:is\\s+it\\s+)?(?:in\\s+)?(?:rupees|rs|inr)\\b", "boost": { "size_price": 3 } },
+    { "pattern": "\\b(?:reach|contact|get\\s+in\\s+touch\\s+with|connect\\s+with)\\s+(?:your|the|ur)\\s+(?:team|company|support)\\b", "boost": { "contact_us": 2, "contact_details": -1 } },
+    { "pattern": "\\bright\\s+(?:\\w+\\s+)?for\\s+me\\b", "boost": { "get_recommendations": 2.5 } },
+    { "pattern": "\\b\\d{2}\\s*(?:years?|yrs?)\\s*old\\b|\\bmy\\s+age\\b|\\bage\\s+(?:limit|group|range)\\b", "boost": { "suitable_for": 3, "heritage": -2 } },
     { "pattern": "\\bcod\\b|cash\\s+on\\s+delivery", "boost": { "shipping": 3, "buy": -2 } },
     { "pattern": "\\b(?:when|how\\s+(?:long|fast|soon)|kab)\\b.*\\b(?:dispatch\\w*|ship\\w*|deliver\\w*|arriv\\w*|aayega|ayega)\\b", "boost": { "shipping": 1.5, "buy": -1 } },
     { "pattern": "\\b(?:right|best|perfect)\\s+(?:routine|product|one)\\s+for\\s+me\\b|\\bpersonali[sz]ed\\b|\\bsuits?\\s+(?:my|me)\\b|\\baccording\\s+to\\s+my\\b|\\bbased\\s+on\\s+my\\b", "boost": { "get_recommendations": 2.5 } }
@@ -120,7 +127,7 @@
     },
     {
       "intent": "fallback",
-      "all": ["\\b(shelf life|expir\\w*|storage|store it|batch|inci|full ingredient\\w*|all ingredients|ingredient list|allergen\\w*|patch test\\w*|child\\w*|kids?|clinical\\w*|stud(y|ies)|discount\\w*|coupon\\w*|promo\\w*|offers?|loyalty|international\\w*|outside india|abroad|overseas|retinol|hyaluronic|niacinamide|caffeine|peptide\\w*|other products?|minimum order|puff\\w*|eye bags|bags under|lips?|dubai|uae|usa|uk|canada|australia|singapore|nepal|bangladesh|sri lanka|other countr\\w*)\\b"]
+      "all": ["\\b(shelf life|expir\\w*|storage|store it|stor(ed|ing)|how (do i |to |should i )?store|fridge|refrigerat\\w*|batch|inci|full ingredient\\w*|all ingredients|full list|allergen\\w*|patch test\\w*|child\\w*|kids?|clinical\\w*|stud(y|ies)|discount\\w*|coupon\\w*|promo\\w*|offers?|loyalty|international\\w*|outside india|abroad|overseas|retinol|hyaluronic|niacinamide|caffeine|peptide\\w*|other products?|minimum order|puff\\w*|eye bags|bags under|lips?|dubai|uae|usa|uk|canada|australia|singapore|nepal|bangladesh|sri lanka|other countr\\w*|teen\\w*|minors?|([1-9]|1[0-7]) ?(years?|yrs?) old|(under|below) (the age of )?1[0-8])\\b"]
     },
     {
       "intent": "fallback",
@@ -222,7 +229,7 @@
         "RLS, the company behind Eyecojic, was started in 1973:\n• **Experience:** more than 50 years in eye care\n• **Team:** more than 250 employees, with a pan-India presence\n• **Offices:** a head office in Prayagraj and a corporate office in Noida, Uttar Pradesh"
       ],
       "buttons": ["brand_about", "product", "main_menu"],
-      "utterances": ["history", "company history", "1973", "founded", "since when", "how old", "established", "employees", "offices", "head office", "heritage", "legacy"]
+      "utterances": ["history", "company history", "1973", "founded", "since when","established", "employees", "offices", "head office", "heritage", "legacy"]
     },
 
     "product": {
@@ -272,7 +279,7 @@
       "repeat": "As mentioned, the key ingredients are 2% Kojic Acid and Vitamin E. Tap Kojic Acid or Vitamin E to see what each one does.",
       "source": "src/sections/FAQ.tsx:7,19; src/pages/ProductPage.tsx:124-125 (ingredients section)",
       "replies": [
-        "The gel has two key ingredients, 2% Kojic Acid and Vitamin E:\n• **Kojic Acid (2%):** helps lighten dark circles and brighten the under-eye area\n• **Vitamin E:** an antioxidant that nourishes and protects the skin around the eyes\n• **Free from:** parabens; the formula is also vegan and cruelty-free"
+        "The gel has two key ingredients, 2% Kojic Acid and Vitamin E:\n• **Kojic Acid (2%):** helps lighten dark circles and brighten the under-eye area\n• **Vitamin E:** an antioxidant that nourishes and protects the skin around the eyes\n• **Free from:** parabens; the formula is also vegan and cruelty-free\nFor the full ingredient list, our team can help."
       ],
       "buttons": ["kojic_acid", "vitamin_e", "main_menu"],
       "utterances": ["ingredients", "ingredient", "contains", "contain", "made of", "made from", "chemicals", "composition", "contents", "actives"]
@@ -467,7 +474,7 @@
 
     "get_recommendations": {
       "slot": "skin_tone",
-      "utterances": ["recommendation", "recommendations", "get recommendations", "recommend", "suggest", "suggestion", "which product", "right for me", "skin tone", "my skin tone", "suits me", "suit me"]
+      "utterances": ["recommendation", "recommendations", "get recommendations", "recommend", "suggest", "suggestion", "which product","skin tone", "my skin tone", "suits me", "suit me"]
     },
 
     "recommendation": {

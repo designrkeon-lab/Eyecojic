@@ -11,11 +11,11 @@ any of them lets us add a sourced reply.
 |---|---|---|---|
 | Tube duration | How many weeks does one 15 g tube last at a pea-sized amount twice a day? | "how long does one tube last", "will one pack last a month" | `quantity_and_duration` says there is no exact figure and offers Contact |
 | Shelf life and expiry | What is the shelf life unopened, and how long is it good after opening? | "what is the shelf life", "expiry date" | gap rule -> fallback |
-| Storage | How should the tube be stored (room temperature, fridge, away from sunlight)? | "how do I store the tube" | gap rule -> fallback |
-| Full ingredient list | Can we publish the full INCI ingredient list? | "full ingredient list", "all ingredients" | gap rule -> fallback |
+| Storage | How should the tube be stored (room temperature, fridge, away from sunlight)? | "how do I store the tube", "keep it in the fridge?" | gap rule -> fallback ("store" alone still means the shop) |
+| Full ingredient list | Can we publish the full INCI ingredient list? | "full ingredient list", "all ingredients" | gap rule -> fallback; a plain "ingredient list" gets the key ingredients plus "for the full ingredient list, our team can help" |
 | Use with other actives | Can it be used with retinol, hyaluronic acid, niacinamide, caffeine or peptides? | "can I use it with retinol" | gap rule -> fallback |
 | Allergens and patch test | Are there known allergens, and should customers patch test first? | "any allergens", "should I patch test" | gap rule -> fallback |
-| Minimum age | Is there a minimum age (children, teenagers under 16)? | "can my 12 year old use it", "teenagers below 15" | gap rule -> fallback for children |
+| Minimum age | Is there a minimum age (children, teenagers under 16)? | "can my 12 year old use it", "teenagers below 15" | gap rule -> fallback for children, teenagers and ages under 18; adult ages ("is it for a 25 year old") get `suitable_for` |
 | Clinical studies | Are there clinical studies or test results we can cite? | "any clinical studies" | gap rule -> fallback |
 | Puffiness and eye bags | Does the gel reduce puffiness or under-eye bags? (The site lists them as concerns and one review mentions less puffiness, but no product claim.) | "will it remove eye bags", "does it help puffiness" | gap rule -> fallback |
 | Use on other areas | Can it be used on lips, eyelids or the rest of the face? | "can I use it on my lips" | gap rule -> fallback |

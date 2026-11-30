@@ -182,3 +182,38 @@ Dev (100%) vs held-out (92.6%): a 7-point gap, so some tuning fit the dev phrasi
 went from 63% to 93% with no held-out sentence used anywhere), and the misses above are vocabulary gaps (new word
 orders, a Hinglish verb form, `store` meaning storage) rather than wrong logic. A fresh held-out set is needed before
 any further tuning, because this one has now been seen.
+
+## Extra pass after the held-out run (requested; the held-out set is now spent)
+
+The 8 held-out failures were fixed by cause, with no held-out sentence added anywhere. **From here on the held-out
+score is no longer an unbiased estimate**: it was used to choose these fixes. Build a fresh held-out set before
+the next tuning round.
+
+| Failure | Cause | Fix (generic) |
+|---|---|---|
+| "will it work for dusky skin" | how-it-works cue beat the skin-type cue | skin-type cue now also lowers `how_it_works` |
+| "ingredient list kya hai" | "ingredient list" was in the gap rule | gap rule keeps "full list / full ingredients / all ingredients / INCI"; `key_ingredients` now ends with "For the full ingredient list, our team can help." |
+| "whats the right way to put it on" | no "put it on" / "right way" shape; and `right for me` (get_recommendations) tokenised to the single word `right` | how-to-use cue gains "put it on", "right/correct/proper way", "tarika"; `right for me` moved from utterances to a cue (`right [word] for me`) |
+| "how do i store the tube" | `store` is a shop utterance; gap rule only knew "store it" | gap rule: how (do I / to / should I) store, stored, storing, fridge, refrigerate ("is it in store" still goes to Buy) |
+| "how do i reach your team" | `reach you` utterance in `contact_details` | cue: reach / contact / get in touch with your team -> `contact_us` |
+| "can teenagers below 15 use it" | no age words in the gap rule | gap rule: teen, minor, ages 1 to 17 "years old", under/below 10 to 18; adult ages ("25 year old", "age limit") -> `suitable_for` |
+| "my under eyes are dark which product should i get" | dark-circle cue needed "dark circles" / "dark eyes" | cue gains "under eyes are/look dark" and "which product/cream should I" |
+| "lagane ka tarika batao" | `lagane` was not a synonym of apply | synonyms `lagane`, `lagate`, `lagayein`, `lagaen` -> apply; `tarika` cue |
+
+A second collapsing utterance was found while checking side effects: `how old` (heritage) tokenised to `old`, so
+"is it for a 25 year old" went to company history; it is now cue-only. One dev regression appeared during the pass
+("find the right routine for me" tied with `how_to_use` after `right for me` left the utterances) and was fixed by
+letting the cue allow one word between "right" and "for me".
+
+| set | accuracy | in-scope -> fallback | out -> product | dup | safety | repeat |
+|---|---|---|---|---|---|---|
+| legacy | 100.0% | 0.0% | 0.0% | 0.0% | 100% | |
+| dev | 100.0% | 0.0% | 0.0% | 0.0% | 100% | |
+| sessions | 100.0% | 0.0% | 0.0% | 0.0% | 100% | 100% |
+| heldout (spent) | 92.6% -> 100.0% | 2.3% -> 0.0% | 0.0% -> 0.0% | 10.5% -> 0.0% | 100% | |
+
+`node eval/run.mjs --heldout --strict` (all exit criteria) now exits 0. `npm test` (47), `npm run eval` and
+`npm run smoke` pass.
+Lesson for the next round: an utterance whose words are mostly stopwords collapses to one token and then matches
+any message containing that word (`when to apply` -> `apply`, `right for me` -> `right`, `how old` -> `old`).
+A check for single-token utterances made of a generic word would catch these early.
