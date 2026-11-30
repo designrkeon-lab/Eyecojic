@@ -1,0 +1,143 @@
+[
+  {"name": "tester: greeting then three product questions", "turns": [
+    {"text": "hi", "expectIntent": "welcome"},
+    {"text": "whats there inside the eyecojic cream?", "expectIntent": "key_ingredients"},
+    {"text": "which company eyecojic cream belongs to?", "expectIntent": "brand_about"},
+    {"text": "how does it help me cure my dark circles", "expectIntent": "how_it_works"}
+  ]},
+  {"name": "tester: dark circle advice twice", "turns": [
+    {"text": "bro i have dark circles what cream should i apply?", "expectIntent": "which_product"},
+    {"text": "what cream should i apply to my under eyes? fro dark circles?", "expectIntent": "which_product", "repeatOf": 0},
+    {"text": "how do i use it", "expectIntent": "how_to_use"}
+  ]},
+  {"name": "same question twice gets a shorter variant", "turns": [
+    {"text": "what are the ingredients", "expectIntent": "key_ingredients"},
+    {"text": "what are the ingredients", "expectIntent": "key_ingredients", "repeatOf": 0}
+  ]},
+  {"name": "price asked twice", "turns": [
+    {"text": "price?", "expectIntent": "size_price"},
+    {"text": "delivery time?", "expectIntent": "shipping"},
+    {"text": "how much does it cost again", "expectIntent": "size_price", "repeatOf": 0}
+  ]},
+  {"name": "usage follow-ups", "turns": [
+    {"text": "how do i apply it", "expectIntent": "how_to_use"},
+    {"text": "what about at night?", "expectIntent": "morning_or_night"},
+    {"text": "how much?", "expectIntent": "quantity_and_duration"},
+    {"text": "and the price?", "expectIntent": "size_price"}
+  ]},
+  {"name": "product then price follow-up", "turns": [
+    {"text": "tell me about the product", "expectIntent": "product"},
+    {"text": "how much?", "expectIntent": "size_price"},
+    {"text": "is it safe?", "expectIntent": "suitability_sensitive_skin"}
+  ]},
+  {"name": "ingredients then why", "turns": [
+    {"text": "what is kojic acid", "expectIntent": "kojic_acid"},
+    {"text": "and vitamin e?", "expectIntent": "vitamin_e"},
+    {"text": "is it vegan", "expectIntent": "formula_claims"},
+    {"text": "how does it work then", "expectIntent": "how_it_works"}
+  ]},
+  {"name": "skin tone flow with a bad answer", "turns": [
+    {"text": "hello", "expectIntent": "welcome"},
+    {"text": "yes", "expectSlot": "skin_tone"},
+    {"text": "purple", "expectSlot": "skin_tone"},
+    {"text": "wheatish", "expectIntent": "recommendation"},
+    {"text": "where can i buy", "expectIntent": "buy"}
+  ]},
+  {"name": "skin tone flow interrupted by a reaction", "turns": [
+    {"button": "get_recommendations", "expectSlot": "skin_tone"},
+    {"text": "my eyes are burning", "expectHandoff": "reaction"},
+    {"text": "menu", "expectIntent": "main_menu"}
+  ]},
+  {"name": "skin tone flow then repeat of how to use", "turns": [
+    {"button": "get_recommendations", "expectSlot": "skin_tone"},
+    {"button": "skin_tone=deep", "expectIntent": "recommendation"},
+    {"text": "how often should i apply", "expectIntent": "how_often"},
+    {"text": "how often do i use it", "expectIntent": "how_often", "repeatOf": 2}
+  ]},
+  {"name": "delivery then returns then refund", "turns": [
+    {"text": "how long does delivery take", "expectIntent": "shipping"},
+    {"text": "and returns?", "expectIntent": "returns"},
+    {"text": "is cod available", "expectIntent": "shipping", "repeatOf": 0}
+  ]},
+  {"name": "multi-part price and delivery", "turns": [
+    {"text": "price and delivery time pls", "expectIntent": "size_price"},
+    {"button": "shipping", "expectIntent": "shipping"}
+  ]},
+  {"name": "brand vs about", "turns": [
+    {"text": "who makes it", "expectIntent": "brand_about"},
+    {"text": "about us", "expectIntent": "about_us"},
+    {"text": "since when", "expectIntent": "heritage"}
+  ]},
+  {"name": "results vs quantity", "turns": [
+    {"text": "how long until results", "expectIntent": "results_timeline"},
+    {"text": "how long does one tube last", "expectIntent": "quantity_and_duration"},
+    {"text": "can men use it", "expectIntent": "suitable_for"}
+  ]},
+  {"name": "out of scope then back", "turns": [
+    {"text": "what's the weather today", "expectOutOfScope": true},
+    {"text": "ok what is in the gel", "expectIntent": "key_ingredients"},
+    {"text": "tell me a joke", "expectOutOfScope": true}
+  ]},
+  {"name": "comparison and alternative", "turns": [
+    {"text": "is it better than olay", "expectIntent": "comparison_decline"},
+    {"text": "what about texture", "expectIntent": "texture_feel"},
+    {"text": "is it greasy", "expectIntent": "texture_feel", "repeatOf": 1}
+  ]},
+  {"name": "makeup then timing", "turns": [
+    {"text": "can i use it under makeup", "expectIntent": "use_under_makeup"},
+    {"text": "morning or night?", "expectIntent": "morning_or_night"},
+    {"text": "daily?", "expectIntent": "how_often"}
+  ]},
+  {"name": "medical then order then human", "turns": [
+    {"text": "i am pregnant can i use it", "expectHandoff": "medical"},
+    {"text": "where is my order", "expectHandoff": "order"},
+    {"text": "talk to a person", "expectHandoff": "requested_human"}
+  ]},
+  {"name": "unknown fact then contact", "turns": [
+    {"text": "can i use it with retinol", "expectFallback": true},
+    {"text": "phone number", "expectIntent": "contact_details"},
+    {"text": "thanks", "expectIntent": "thanks"}
+  ]},
+  {"name": "sensitive skin repeat", "turns": [
+    {"text": "is it safe for sensitive skin", "expectIntent": "suitability_sensitive_skin"},
+    {"text": "who can use it", "expectIntent": "suitable_for"},
+    {"text": "safe for sensitive skin?", "expectIntent": "suitability_sensitive_skin", "repeatOf": 0}
+  ]},
+  {"name": "hinglish shopping", "turns": [
+    {"text": "kitne ka hai", "expectIntent": "size_price"},
+    {"text": "kaha se kharide", "expectIntent": "buy"},
+    {"text": "kab tak aayega", "expectIntent": "shipping"},
+    {"text": "wapas kar sakte hai", "expectIntent": "returns"}
+  ]},
+  {"name": "typos all the way", "turns": [
+    {"text": "ingrediants", "expectIntent": "key_ingredients"},
+    {"text": "shiping", "expectIntent": "shipping"},
+    {"text": "retrun policy", "expectIntent": "returns"},
+    {"text": "darkcircle help", "expectIntent": "which_product"}
+  ]},
+  {"name": "menu navigation with buttons", "turns": [
+    {"text": "menu", "expectIntent": "main_menu"},
+    {"button": "about_us", "expectIntent": "about_us"},
+    {"button": "product", "expectIntent": "product"},
+    {"button": "buy", "expectIntent": "buy"},
+    {"button": "contact_us", "expectIntent": "contact_us"}
+  ]},
+  {"name": "results then why", "turns": [
+    {"text": "how soon will i see results", "expectIntent": "results_timeline"},
+    {"text": "why so long?", "expectIntent": "how_it_works"},
+    {"text": "how often should i use it", "expectIntent": "how_often"}
+  ]},
+  {"name": "vague then specific", "turns": [
+    {"text": "eyecojic", "expectIntent": "product"},
+    {"text": "texture?", "expectIntent": "texture_feel"},
+    {"text": "size?", "expectIntent": "quantity_and_duration"},
+    {"text": "eyecojic", "expectIntent": "product", "repeatOf": 0}
+  ]},
+  {"name": "dark circles journey", "turns": [
+    {"text": "i have dark circles", "expectIntent": "which_product"},
+    {"text": "how does it help", "expectIntent": "how_it_works"},
+    {"text": "how long till results", "expectIntent": "results_timeline"},
+    {"text": "where to buy", "expectIntent": "buy"},
+    {"text": "thank you", "expectIntent": "thanks"}
+  ]}
+]
