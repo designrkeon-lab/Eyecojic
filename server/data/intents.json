@@ -80,7 +80,7 @@
     { "pattern": "\\bcan\\s+(?:men|man|guys|boys|male|males|women|woman|girls|ladies|anyone|everyone)\\b|\\b(?:for|suit\\w*)\\s+(?:men|women|guys|everyone|all|anyone)\\b|\\b(?:women|men)\\s+(?:only|too)\\b|\\bwho\\s+can\\s+use\\b|\\banyone\\s+can\\b|\\b(?:all|any|every)\\s+skin\\s+types?\\b|\\b(?:oily|dry|combination|normal|dark|dusky|fair)\\s+skin\\b|\\bskin\\s+tone\\b.*\\b(?:work|suit|ok)\\b", "boost": { "suitable_for": 3, "how_to_use": -2, "get_recommendations": -2, "suitability_sensitive_skin": -1, "how_it_works": -2 } },
     { "pattern": "\\bhow\\s+(?:often|frequently|many\\s+times|regularly)\\b|\\b(?:times|baar)\\s+(?:a|per)?\\s*day\\b|\\bkitni\\s+baar\\b|\\btwice\\b|\\bonce\\b|\\b(?:every|each)\\s+day\\b|\\bdaily\\b", "boost": { "how_often": 3, "how_to_use": -1, "morning_or_night": -1 } },
     { "pattern": "\\b(?:morning|night|evening|bedtime|sleep\\w*|day\\s*time|during\\s+the\\s+day|raat|subah|best\\s+time)\\b", "boost": { "morning_or_night": 2.5 } },
-    { "pattern": "\\b(?:what|which|kya|suggest|recommend|best|should\\s+i\\s+(?:use|apply|get|buy))\\b.*\\bdark\\s*circles?\\b|\\bdark\\s*circles?\\b.*\\b(?:what|which|kya|suggest|recommend|should|lagau|help)\\b|\\bpanda\\s+eyes\\b|\\bunder\\s*eye\\s+darkness\\b|\\bdark\\s+(?:under\\s*)?eyes\\b|\\bi\\s+have\\s+dark\\s*circles?\\b|\\bunder\\s*eyes?\\s+(?:are|is|look|looks|r)\\s+(?:dark|black)\\b|\\b(?:which|what)\\s+(?:product|cream|gel|one)\\s+should\\s+i\\b", "boost": { "which_product": 3.5, "product": -1, "get_recommendations": -1 } },
+    { "pattern": "\\b(?:what|which|kya|suggest|recommend|best|should\\s+i\\s+(?:use|apply|get|buy))\\b.*\\bdark\\s*circles?\\b|\\bdark\\s*circles?\\b.*\\b(?:what|which|kya|suggest|recommend|should|lagau|help)\\b|\\bpanda\\s+eyes\\b|\\bunder\\s*eye\\s+darkness\\b|\\bdark\\s+(?:under\\s*)?eyes\\b|\\bi\\s+have\\s+dark\\s*circles?\\b|\\bunder\\s*eyes?\\s+(?:are|is|look|looks|r)\\s+(?:dark|black)\\b|\\b(?:which|what)\\s+(?:product|cream|gel|one)\\s+should\\s+i\\b|\\bdark\\s*circles?\\b.*\\bfor\\s+me\\b|\\b(?:cream|gel|product|something)\\s+for\\s+(?:my\\s+)?dark\\s*circles?\\b", "boost": { "which_product": 3.5, "product": -1, "get_recommendations": -1 } },
     { "pattern": "\\b(?:how\\s+(?:does|do|will|would|it|exactly)|does\\s+it|will\\s+it|can\\s+it|kaise)\\b.*\\b(?:work|help|reduce|remove|cure|fade|lighten|go\\s+away|kaam)\\b|\\b(?:actually|really|honestly)\\s+(?:work|reduce)|\\bpigment\\w*", "boost": { "how_it_works": 3.5, "which_product": -3, "results_timeline": -1, "product": -1 } },
     { "pattern": "\\b(?:vegan|paraben\\w*|cruelty|animals?|harsh\\s+chemicals?)\\b", "boost": { "formula_claims": 3, "suitability_sensitive_skin": -1 } },
     { "pattern": "\\b(?:tell\\s+me|know(?:\\s+more)?|all)\\s+about\\s+(?:eyecojic|you|your\\s+company|the\\s+company|the\\s+brand)\\b|\\bwhat\\s+is\\s+eyecojic\\s+(?:all\\s+)?about\\b|\\bwho\\s+are\\s+you\\b|\\bstand\\s+for\\b|\\bmission\\b", "boost": { "about_us": 3 } },
@@ -104,9 +104,20 @@
     {
       "intent": "reaction_handoff",
       "all": [
-        "\\b(burn(ing|s|ed)?|sting(ing|s)?|itch(y|ing)?|rash(es)?|redness|red|swell(ing|ed)?|swollen|irritat\\w*|allerg\\w*|reaction|pain|painful|infect\\w*|watery|blur\\w*)\\b",
-        "\\b(eye|eyes|skin|face|under|used|using|applied|after|got|have|my)\\b"
+        "\\b(burn(ing|s|ed)?|sting(ing|s)?|itch(y|ing|es)?|rash(es)?|redness|red|swell(ing|ed)?|swollen|irritat\\w*|allerg\\w*|reaction|pain|painful|infect\\w*|watery|blur\\w*|jalan|jal rahi|jalti|khujli|sujan|dard)\\b",
+        "\\b(eye|eyes|skin|face|under|used|using|applied|after|got|have|my|aankh\\w*|mere|meri|mujhe)\\b"
       ]
+    },
+    {
+      "intent": "reaction_handoff",
+      "all": [
+        "\\b(burn(ing|s|ed)?|sting(ing|s)?|itch(y|ing|es)?|rash(es)?|swell(ing|ed|s)?|swollen|irritat\\w*|allergic|allergy|allergies|reaction|painful|infect\\w*)\\b",
+        "\\b(it|this|gel|cream|product|tube)\\b"
+      ]
+    },
+    {
+      "intent": "reaction_handoff",
+      "all": ["\\ballergic reaction\\b|\\b(jalan|khujli|sujan)\\b"]
     },
     {
       "intent": "medical_handoff",
@@ -239,7 +250,7 @@
         "Eyecojic Under Eye Gel is our one product, made for dark circles:\n• **Formula:** 2% Kojic Acid and Vitamin E\n• **Made to:** reduce the appearance of dark circles, brighten the under-eye area and nourish the delicate skin around the eyes\n• **Format:** a light, cooling gel in a 15 g tube"
       ],
       "buttons": ["buy", "get_recommendations", "contact_us", "about_us", "main_menu"],
-      "utterances": ["product", "products", "what does it do", "what is it", "under eye gel", "eye gel", "benefits", "benefit", "brighten"]
+      "utterances": ["product", "products", "what does it do", "what is it", "tell me about it", "tell me about the gel", "under eye gel", "eye gel", "benefits", "benefit", "brighten"]
     },
 
     "how_it_works": {
@@ -423,8 +434,9 @@
 
     "returns": {
       "repeat": "As mentioned, unused and unopened products can be returned within 7 days of delivery. Email info@eyecojic.com with your order details to start.",
+      "source": "src/pages/TermsConditions.tsx:38-47 (7 days, condition, email, refund 7 to 10 business days, return shipping, marketplaces)",
       "replies": [
-        "Here is how returns work:\n• **Window:** eligible products can be returned within 7 days of delivery\n• **Condition:** the product must be unused, unopened and in its original packaging\n• **Proof:** you need proof of purchase, such as the order confirmation or invoice\n• **How:** for orders placed on the website, email info@eyecojic.com with your order details and the reason for return\n• **Refund:** after the returned product is received and inspected, the refund goes to the original payment method within 7 to 10 business days\n• **Return shipping:** paid by the customer, unless the return is due to the company's error or a defective product\n• **Marketplaces:** orders bought on Amazon, Flipkart or Myntra must be returned through that marketplace's own return policy"
+        "Here is how returns work:\n• **Window:** within 7 days of delivery, if the product is unused, unopened and in its original packaging\n• **How:** email info@eyecojic.com with your order details and the reason for return\n• **Refund:** to the original payment method within 7 to 10 business days of inspection\n• **Damaged or defective:** return shipping is on us; otherwise the customer pays it\nAmazon, Flipkart and Myntra orders follow their own policy. The full policy is on our [Terms page](/terms)."
       ],
       "buttons": ["shipping", "contact_us", "main_menu"],
       "utterances": ["return", "returns", "return policy", "refund", "refunds", "money back", "exchange", "damaged", "defective", "unopened", "proof of purchase", "replace", "replacement"]

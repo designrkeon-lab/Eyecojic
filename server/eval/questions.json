@@ -221,7 +221,7 @@
  },
  {
   "q": "Can kids use it?",
-  "expectIntent": "fallback"
+  "expectIntent": "scope_other_area_or_person"
  },
  {
   "q": "What is the weather today?",

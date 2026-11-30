@@ -139,5 +139,34 @@
     {"text": "how long till results", "expectIntent": "results_timeline"},
     {"text": "where to buy", "expectIntent": "buy"},
     {"text": "thank you", "expectIntent": "thanks"}
+  ]},
+  {"name": "live failure: what happens if I apply", "turns": [
+    {"text": "tell me about the gel", "expectIntent": "product"},
+    {"text": "what happens if i apply that cream?", "expectIntent": "what_to_expect", "mustMention": ["2 to 4 weeks", "stop"], "mustNotMention": ["Dot a pea-sized"]}
+  ]},
+  {"name": "live failure: where, then mouth", "turns": [
+    {"text": "how do i use it", "expectIntent": "how_to_use"},
+    {"text": "where to apply that cream", "expectIntent": "where_to_apply", "mustMention": ["under-eye", "inner"]},
+    {"text": "can i apply that cream to my mouth?", "expectIntent": "scope_other_area_or_person", "mustMention": ["under-eye", "contact"], "mustNotMention": ["pea-sized"]}
+  ]},
+  {"name": "live failure: tyrosinase", "turns": [
+    {"text": "what is kojic acid", "expectIntent": "kojic_acid"},
+    {"text": "tyrosinase", "expectIntent": "term_definition", "mustMention": ["enzyme", "melanin"]},
+    {"text": "what is this now", "expectIntent": "term_definition", "repeatOf": 1}
+  ]},
+  {"name": "live failure: noisy ingredients", "turns": [
+    {"text": "hi", "expectIntent": "welcome"},
+    {"text": "what rae the inf=gredients in thsi cream?", "expectIntent": "key_ingredients", "mustMention": ["kojic"]}
+  ]},
+  {"name": "pronouns keep the topic", "turns": [
+    {"text": "how long is delivery", "expectIntent": "shipping"},
+    {"text": "how long does it take", "expectIntent": "shipping", "repeatOf": 0},
+    {"text": "and returns?", "expectIntent": "returns"}
+  ]},
+  {"name": "same topic, different aspects", "turns": [
+    {"text": "how do i apply it", "expectIntent": "how_to_use"},
+    {"text": "where exactly", "expectIntent": "where_to_apply", "mustMention": ["under-eye"]},
+    {"text": "how often", "expectIntent": "how_often"},
+    {"text": "what happens after", "expectIntent": "what_to_expect", "mustMention": ["2 to 4 weeks"]}
   ]}
 ]

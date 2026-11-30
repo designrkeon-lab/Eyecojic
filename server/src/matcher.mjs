@@ -17,6 +17,7 @@ const DOMAIN = new Set(['dark', 'circle', 'under', 'eye', 'undereye'])
 const DOMAIN_WEIGHT = 0.3
 const GENERIC = new Set(['use', 'work', 'take', 'get', 'good', 'best', 'need', 'want', 'much', 'many', 'long', 'day', 'time', 'make', 'bro', 'pl', 'plz', 'pls', 'yaar', 'just', 'actually', 'really', 'ok', 'okay', 'also'])
 const GENERIC_WEIGHT = 0.6
+const EXACT_SCORE = 3
 
 // Real words the fuzzy matcher must never rewrite into a vocabulary word.
 const COMMON = new Set(
@@ -35,13 +36,23 @@ export function stem(w) {
   return w
 }
 
+// Lower-cases and cleans typing noise: a hyphen or underscore between letters becomes a space ("kojic-acid"),
+// any other stray symbol inside a word is dropped ("inf=gredients"), and a letter typed three or more times in a
+// row is cut to two ("priiice", "deliveryyy"); the fuzzy matcher then handles the remaining double letter.
 export function normalize(text) {
   return String(text ?? '')
     .toLowerCase()
     .replace(/[‘’]/g, "'")
+    .replace(/(?<=[a-z])[-_](?=[a-z])/g, ' ')
+    .replace(/(?<=[a-z])[=*+#~^`|\\/<>{}]+(?=[a-z])/g, '')
+    .replace(/([a-z])\1{2,}/g, '$1$1')
     .replace(/\s+/g, ' ')
     .trim()
 }
+
+// Common texting forms of stopwords, so a typo on a function word never becomes a content word.
+const STOP_TYPOS = { thsi: 'this', tihs: 'this', dis: 'this', dat: 'that', rae: 'are', r: 'are', teh: 'the', hte: 'the', wat: 'what', wht: 'what', waht: 'what', whaat: 'what', hw: 'how', hwo: 'how', u: 'you', ur: 'your', abt: 'about', wid: 'with', n: 'and' }
+const own = (o, k) => o != null && Object.hasOwn(o, k)
 
 // Adds a content word for question shapes whose own words are all stopwords or brand nouns
 // ("what's in it", "whats there inside the eyecojic cream", "isme kya hai").
@@ -58,7 +69,8 @@ export function expandQuery(text) {
 
 export function tokenize(text, synonyms = {}) {
   return (normalize(text).match(/[a-z0-9]+/g) ?? [])
-    .map((t) => synonyms[t] ?? t)
+    .map((t) => (own(STOP_TYPOS, t) ? STOP_TYPOS[t] : t))
+    .map((t) => (own(synonyms, t) ? synonyms[t] : t))
     .filter((t) => !STOP.has(t))
     .map(stem)
 }
@@ -101,10 +113,25 @@ export function editDistance(a, b, max = 2) {
 
 // Each intent: its utterance phrases (token lists). Also the vocabulary and per-token weights:
 // rare tokens (used by one intent) weigh more than tokens shared by many intents.
+// The shape of a short question made only of stopwords and product nouns ("what does it do", "what is this",
+// "tell me about the gel"): pronouns become "it"; product nouns, articles and politeness words are dropped.
+const SHAPE_PRONOUN = new Set(['it', 'this', 'that', 'ye', 'yeh', 'isse'])
+const SHAPE_DROP = new Set(['the', 'a', 'an', 'please', 'pls', 'plz', 'your'])
+export function shape(text) {
+  return (normalize(text).match(/[a-z0-9]+/g) ?? [])
+    .map((t) => (own(STOP_TYPOS, t) ? STOP_TYPOS[t] : t))
+    .map((t) => (SHAPE_PRONOUN.has(t) ? 'it' : t))
+    .filter((t) => !BRAND.has(t) && !SHAPE_DROP.has(t))
+    .join(' ')
+}
+
 export function compileUtterances(intents, synonyms) {
   const out = []
   const df = new Map()
+  // Utterances with no content word are kept as exact shapes instead of being dropped.
+  const exact = new Map()
   for (const [id, intent] of Object.entries(intents)) {
+    for (const u of intent.utterances ?? []) if (tokenize(u, synonyms).every((t) => BRAND.has(t)) && shape(u)) exact.set(shape(u), id)
     const phrases = [...new Set((intent.utterances ?? []).map((u) => tokenize(u, synonyms).join(' ')))]
       .filter(Boolean)
       .map((p) => p.split(' '))
@@ -122,6 +149,7 @@ export function compileUtterances(intents, synonyms) {
   }
   out.vocab = new Set(df.keys())
   out.weight = weight
+  out.exact = exact
   return out
 }
 
@@ -152,9 +180,22 @@ export function fuzzyToken(t, vocab) {
   return [t]
 }
 
+// Typed tokens, then a word split in two joined back ("re turn" -> return), then fuzzy correction.
 export function queryTokens(text, compiled, synonyms) {
   const raw = tokenize(expandQuery(normalize(text)), synonyms)
-  return compiled.vocab ? raw.flatMap((t) => fuzzyToken(t, compiled.vocab)) : raw
+  const vocab = compiled.vocab
+  if (!vocab) return raw
+  const joined = []
+  for (let i = 0; i < raw.length; i++) {
+    const a = raw[i]
+    const b = raw[i + 1]
+    const ab = b ? stem(a + b) : ''
+    if (b && (!vocab.has(a) || !vocab.has(b)) && vocab.has(ab)) {
+      joined.push(ab)
+      i++
+    } else joined.push(a)
+  }
+  return joined.flatMap((t) => fuzzyToken(t, vocab))
 }
 
 // Cues: regexes over the normalised text that raise or lower candidate intents
@@ -181,6 +222,13 @@ export function rankIntents(text, compiled, synonyms, { cues = [], preferred } =
     let s = 0
     for (const t of covered) s += w(t)
     scores.set(id, { score: s + 0.3 * (longest - 1), tokens: covered })
+  }
+  // A question that equals a stopword-only utterance ("what does it do") is a strong match for its intent.
+  const exactId = compiled.exact?.get(shape(text))
+  if (exactId) {
+    const cur = scores.get(exactId) ?? { score: 0, tokens: new Set() }
+    cur.score += EXACT_SCORE
+    scores.set(exactId, cur)
   }
   const t = normalize(text)
   for (const c of cues)

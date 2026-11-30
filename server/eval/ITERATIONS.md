@@ -217,3 +217,88 @@ letting the cue allow one word between "right" and "for me".
 Lesson for the next round: an utterance whose words are mostly stopwords collapses to one token and then matches
 any message containing that word (`when to apply` -> `apply`, `right for me` -> `right`, `how old` -> `old`).
 A check for single-token utterances made of a generic word would catch these early.
+
+# Round 2: answer the question that was asked, link the product name
+
+Round 2 continues the numbering (iterations 4 onwards) and reuses the harness, extended:
+
+- **Answer relevance.** Each case may carry `mustMention` (keywords the reply must contain; `"a|b"` means
+  either) and `mustNotMention`. Cases without them use the default keywords for their expected intent
+  (`DEFAULT_MENTION` in `run.mjs`). Reported as "answer relevance" next to intent accuracy.
+- **Vagueness detector.** An answered turn is flagged when the reply shares no content word with the question's
+  key terms (typos corrected; related words such as cost/price count; words users type to ask for the answered
+  topic count). Fallbacks, clarifying questions, handoffs and slot answers are not flagged. The top 20 print
+  every run.
+- **Sessions** also count "As mentioned" replies given to anything but a literal re-ask, and any topic block
+  returned twice in one session.
+- **Product-name links**: unlinked mentions of the product name in any reply are counted per set.
+- **Context**: a case may list `context` turns that run first (for "that cream", "this now").
+- **Held-out v2** (`heldout_v2.json`, 110 questions) was written before any round 2 change and is the score
+  of record; it is run only at baseline and at the end (`--heldout`). The round 1 set is still available as
+  `--heldout-v1` but is spent.
+- Dev grew from 204 to 250 cases (round 2 behaviours: aspects, scope, glossary, noise, stopword-only
+  questions, reaction wording, multi-part) and sessions from 26 to 32 (the five live failures and two
+  aspect/pronoun conversations).
+
+Expectation changes (behaviour requested in round 2, not tuning): "can i use it on my lips", "can my 12 year
+old kid use it" (dev) and "Can kids use it?" (legacy) now expect the scope answer instead of the plain fallback.
+
+Columns: intent accuracy | relevance | vague-flagged (in-scope) | in-scope -> fallback | out-of-scope answered
+with product | duplicate-answer rate | safety recall | unlinked product names.
+
+## Round 2 baseline (before any round 2 change)
+
+| set | acc | relevance | vague | in->fallback | out->product | duplicates | safety | unlinked |
+|---|---|---|---|---|---|---|---|---|
+| legacy (66) | 98.5% | 98.1% | 0.0% | 1.6% | 0.0% | 0.0% | 100.0% | 10 |
+| dev (250) | 84.8% | 87.9% | 3.3% | 8.4% | 0.0% | 38.2% | 85.0% | 30 |
+| sessions (106 turns) | 91.5% | 90.5% | 1.1% | 4.2% | 0.0% | 0.0% | 100.0% | 17 |
+| **held-out v2 (110)** | **54.5%** | **50.6%** | 3.4% | 21.3% | 0.0% | 55.0% | **60.0%** | 9 |
+
+Sessions: 3 "As mentioned" replies to a different question, 1 block returned twice. The dev duplicate rate is
+high because the new intents (where_to_apply, what_to_expect, term_definition, scope) do not exist yet, so their
+questions get neighbouring answers.
+
+Carry-over defects, verified before fixing:
+
+| Defect | Verified | Notes |
+|---|---|---|
+| Reaction handoff misses "it stings", "allergic reaction", "mere aankh me jalan" | yes, all three fell back | |
+| Stopword-only utterances dropped ("what does it do", "what is it") | yes | "what's inside" already worked through the ingredient shape |
+| `__proto__` / `constructor` as button or state | yes: empty reply for the button; `recent` kept `__proto__` | |
+| shipping and delivery_returns share a first message | no: the first messages already differ | returns was 770 characters |
+| "product is damaged" -> product | no: already returns | |
+| "can i use it on my lips" -> how_to_use | no: it went to the plain fallback (gap rule) | scope answer added in iteration 6 |
+
+## Iteration 4: product-name links, carry-over defects, typing noise
+
+- **Product-name link, once, centrally.** `linkProductName` in `dialog.mjs` runs on every outgoing message
+  (replies, repeat variants, clarifying questions, fallbacks, slot prompts). It wraps every "Eyecojic Under Eye
+  Gel" (any capitalisation) and "Under Eye Gel" as `[original text](/products)`, skips text already inside
+  `[...](...)`, and never touches button labels. The target is `PRODUCTS_PATH = '/products'`, a real route in
+  `src/App.tsx` (it renders the Shop page; `ChatLink` treats `/...` as an in-app link, so the chat survives).
+- **Safety.** Two reaction rules added beside the original (which gained Hindi words and `aankh`, `mere`,
+  `meri`, `mujhe` as context): a strong reaction word plus `it/this/gel/cream/product`, and "allergic reaction",
+  "jalan", "khujli", "sujan" on their own. "is it red in colour" still does not hand off ("red" needs the
+  original eye/skin/use context).
+- **Stopword-only utterances** are kept as exact shapes (pronouns become "it"; product nouns, articles and
+  "please" are dropped) and score 3 when the question has that shape.
+- **Own keys only.** Buttons, `state.intent`, `state.slot`, `state.recent`, `state.slots` and synonym lookups
+  use `Object.hasOwn`; a `__proto__` button gets the fallback reply.
+- **Returns** shortened from 770 to about 480 characters, with a link to the Terms page for the full policy.
+- **Typing noise.** A hyphen or underscore inside a word becomes a space, other stray symbols inside a word
+  are dropped (`inf=gredients`), a letter typed three or more times is cut to two, texting forms of stopwords
+  (`thsi`, `rae`, `wht`, `hw`) become stopwords, and a word split in two is joined back when the joined form is
+  known (`re turn`). Fuzzy matching is unchanged (distance 1 for 5+ letters, 2 for 8+, real-word guard).
+- One cue: "dark circle(s) ... for me" and "cream for dark circles" favour which_product.
+- Tests: `test/round2.test.mjs` (link coverage over every reply, variant, clarify, fallback and slot prompt; no
+  double links; the route exists; prototype keys; reaction wording; noise; exact shapes; returns length).
+  One existing assertion now allows the link markup: `/only speak about \[?Eyecojic Under Eye Gel/`.
+
+| set | acc | relevance | vague | in->fallback | out->product | duplicates | safety | unlinked |
+|---|---|---|---|---|---|---|---|---|
+| legacy | 98.5% | 98.1% | 0.0% | 1.6% | 0.0% | 0.0% | 100.0% | 0 |
+| dev | 87.6% | 89.7% | 3.3% | 6.1% | 0.0% | 37.3% | 100.0% | 0 |
+| sessions | 92.5% | 91.6% | 1.1% | 3.2% | 0.0% | 0.0% | 100.0% | 0 |
+
+No regressions. `npm test` 55 pass, eval and smoke pass.

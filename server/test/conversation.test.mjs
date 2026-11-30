@@ -64,7 +64,7 @@ test('out-of-scope questions get the polite reply and menu buttons, never produc
   for (const q of ["what's the weather in delhi", 'tell me a joke', 'suggest a good shampoo', 'best sunscreen for oily skin']) {
     const r = say(q)
     assert.equal(r.state.intent, 'out_of_scope', q)
-    assert.match(first(r), /only speak about Eyecojic Under Eye Gel/)
+    assert.match(first(r), /only speak about \[?Eyecojic Under Eye Gel/)
     assert.equal(r.handoff, undefined)
   }
   // A question about using it with another product type stays in scope.

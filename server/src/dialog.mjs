@@ -30,24 +30,47 @@ const META = new Set([...SAFETY, 'welcome', 'main_menu', 'thanks', 'fallback', '
 const RECENT_MAX = 5
 const CONJUNCTION = /\b(?:and|aur|plus|also|n)\b|&|,/
 
+// Every mention of the product name in reply text links here (an in-app route in src/App.tsx, so the
+// conversation survives the navigation). Change it in this one line.
+export const PRODUCTS_PATH = '/products'
+const PRODUCT_NAME = /\b(?:eyecojic\s+)?under\s+eye\s+gel\b/gi
+const LINK_MARKUP = /\[[^\]\n]*\]\([^)\s]*\)/g
+
+// Wraps each mention of the product name ("Eyecojic Under Eye Gel" in any capitalisation, or "Under Eye Gel")
+// as [name](PRODUCTS_PATH), keeping the original text as the label. Text already inside [label](target) is
+// left alone, so nothing is linked twice.
+export function linkProductName(text, path = PRODUCTS_PATH) {
+  const wrap = (s) => s.replace(PRODUCT_NAME, (name) => `[${name}](${path})`)
+  let out = ''
+  let last = 0
+  for (const m of String(text).matchAll(LINK_MARKUP)) {
+    out += wrap(text.slice(last, m.index)) + m[0]
+    last = m.index + m[0].length
+  }
+  return out + wrap(String(text).slice(last))
+}
+
 export function loadIntents(file = INTENTS_FILE) {
   return JSON.parse(readFileSync(file, 'utf8'))
 }
 
 export function createDialog(data = loadIntents()) {
   const { intents, slots = {}, synonyms = {}, buttons: labels = {} } = data
+  // Own keys only: a button or state value such as "__proto__" or "constructor" is never an intent.
+  const has = (o, k) => typeof k === "string" && o != null && Object.hasOwn(o, k)
+  const intentOf = (id) => (has(intents, id) ? intents[id] : undefined)
   const rules = compileRules(data.rules ?? [])
   const utterances = compileUtterances(intents, synonyms)
   const cues = compileCues(data.cues)
   const rank = (text, state = {}) => rankIntents(text, utterances, synonyms, { cues, preferred: state.intent })
   const followups = (data.followups ?? []).map((f) => ({ ...f, re: new RegExp(f.pattern, 'i') }))
 
-  const toButton = (b) => (typeof b === 'string' ? { label: labels[b] ?? b, value: b } : { label: b.label, value: b.value })
+  const toButton = (b) => (typeof b === 'string' ? { label: has(labels, b) ? labels[b] : b, value: b } : { label: b.label, value: b.value })
 
   function replies(id, seen = new Set()) {
     if (seen.has(id)) return []
     seen.add(id)
-    return (intents[id]?.replies ?? []).flatMap((r) => (r.startsWith('@') ? replies(r.slice(1), seen) : [r]))
+    return (intentOf(id)?.replies ?? []).flatMap((r) => (r.startsWith('@') ? replies(r.slice(1), seen) : [r]))
   }
 
   function slotButtons(name) {
@@ -57,14 +80,14 @@ export function createDialog(data = loadIntents()) {
 
   // Buttons currently on screen for a state (used to accept typed labels such as "yes").
   function screenButtons(state) {
-    if (state.slot && slots[state.slot]) return slotButtons(state.slot)
-    return (intents[state.intent]?.buttons ?? []).map(toButton)
+    if (has(slots, state.slot)) return slotButtons(state.slot)
+    return (intentOf(state.intent)?.buttons ?? []).map(toButton)
   }
 
   function enter(id, { text = '', slotValues = {} } = {}) {
-    const intent = intents[id] ?? intents.fallback
-    const intentId = intents[id] ? id : 'fallback'
-    if (intent.slot && slots[intent.slot]) {
+    const intent = intentOf(id) ?? intents.fallback
+    const intentId = intentOf(id) ? id : 'fallback'
+    if (has(slots, intent.slot)) {
       const s = slots[intent.slot]
       return {
         messages: [...replies(intentId), s.prompt].map((t) => ({ text: t })),
@@ -87,7 +110,7 @@ export function createDialog(data = loadIntents()) {
 
   function fill(t, slotValues) {
     return t.replace(/\{(\w+)\}/g, (m, k) => {
-      const v = slots[k]?.values.find((x) => x.value === slotValues[k])
+      const v = (has(slots, k) ? slots[k] : undefined)?.values.find((x) => x.value === slotValues[k])
       return v ? v.label : m
     })
   }
@@ -115,9 +138,12 @@ export function createDialog(data = loadIntents()) {
     const out = route(text, button, state)
     const id = out.state.intent
     // Same topic again: a shorter variant instead of the identical block.
-    if (!META.has(id) && !out.state.slot && state.recent.includes(id) && intents[id]?.repeat)
+    if (!META.has(id) && !out.state.slot && state.recent.includes(id) && intentOf(id)?.repeat)
       out.messages = [{ text: fill(intents[id].repeat, out.state.slots ?? {}) }]
     out.state.recent = [...state.recent.filter((x) => x !== id), id].filter((x) => !META.has(x)).slice(-RECENT_MAX)
+    // One post-processing step for every outgoing message: replies, repeat variants, clarifying questions,
+    // fallbacks and slot prompts. Button labels are not touched.
+    out.messages = out.messages.map((m) => ({ ...m, text: linkProductName(m.text) }))
     return out
   }
 
@@ -128,12 +154,12 @@ export function createDialog(data = loadIntents()) {
       const eq = button.indexOf('=')
       if (eq > 0) {
         const name = button.slice(0, eq)
-        const v = slots[name]?.values.find((x) => x.value === button.slice(eq + 1))
+        const v = (has(slots, name) ? slots[name] : undefined)?.values.find((x) => x.value === button.slice(eq + 1))
         if (v && state.slot === name) return fillSlot(state, v)
         if (v) return enter(intentForSlot(name), { slotValues: state.slots })
         return enter('fallback', { text: button })
       }
-      if (intents[button]) return enter(button, { slotValues: state.slots })
+      if (intentOf(button)) return enter(button, { slotValues: state.slots })
       return enter('fallback', { text: button })
     }
 
@@ -144,7 +170,7 @@ export function createDialog(data = loadIntents()) {
     if (safety) return enter(safety, { text })
 
     // 3. A pending slot keeps the user in the flow until it is answered.
-    if (state.slot && slots[state.slot]) {
+    if (has(slots, state.slot)) {
       const v = matchSlotValue(text, slots[state.slot])
       if (v) return fillSlot(state, v)
       const nav = matchLabel(text, screenButtons(state))
@@ -201,7 +227,7 @@ export function createDialog(data = loadIntents()) {
     const t = normalize(text)
     for (const f of followups) {
       if (f.after && !f.after.includes(prev)) continue
-      if (f.re.test(t) && f.intent !== prev && intents[f.intent]) return f.intent
+      if (f.re.test(t) && f.intent !== prev && intentOf(f.intent)) return f.intent
     }
     return null
   }
@@ -236,12 +262,12 @@ export function createDialog(data = loadIntents()) {
     const out = { intent: undefined, slot: undefined, slots: {}, recent: [] }
     if (!s || typeof s !== 'object') return out
     if (Array.isArray(s.recent))
-      out.recent = [...new Set(s.recent.filter((x) => typeof x === 'string' && intents[x] && !META.has(x)))].slice(-RECENT_MAX)
-    if (typeof s.intent === 'string' && intents[s.intent]) out.intent = s.intent
-    if (typeof s.slot === 'string' && slots[s.slot]) out.slot = s.slot
+      out.recent = [...new Set(s.recent.filter((x) => intentOf(x) && !META.has(x)))].slice(-RECENT_MAX)
+    if (intentOf(s.intent)) out.intent = s.intent
+    if (has(slots, s.slot)) out.slot = s.slot
     if (s.slots && typeof s.slots === 'object')
       for (const [k, v] of Object.entries(s.slots))
-        if (slots[k] && typeof v === 'string' && slots[k].values.some((x) => x.value === v)) out.slots[k] = v
+        if (has(slots, k) && typeof v === 'string' && slots[k].values.some((x) => x.value === v)) out.slots[k] = v
     return out
   }
 
