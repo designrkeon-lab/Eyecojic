@@ -283,5 +283,15 @@
   {"q": "received a broken tube", "expectIntent": "returns", "mustMention": ["defective|return"]},
   {"q": "does it contain spf", "expectFallback": true},
   {"q": "how much is it and when will it arrive", "expectIntent": "size_price", "mustMention": ["349", "business days"]},
-  {"q": "where and when to apply", "expectIntent": "where_to_apply", "mustMention": ["under-eye", "morning"]}
+  {"q": "where and when to apply", "expectIntent": "where_to_apply", "mustMention": ["under-eye", "morning"]},
+
+  {"q": "what happens once i start the routine", "expectIntent": "what_to_expect", "mustMention": ["2 to 4 weeks"]},
+  {"q": "should it go on the lid or below the eye", "expectIntent": "where_to_apply", "mustMention": ["under-eye"]},
+  {"q": "how do i aply it", "expectIntent": "how_to_use", "mustMention": ["pea-sized"]},
+  {"q": "is it vgan", "expectIntent": "formula_claims", "mustMention": ["vegan"]},
+  {"q": "why is it so slow to work", "expectIntent": "how_it_works", "mustMention": ["melanin"]},
+  {"q": "can i apply it at bed time", "expectIntent": "morning_or_night", "mustMention": ["night"]},
+  {"q": "is the gel too greasy", "expectIntent": "texture_feel", "mustMention": ["non-greasy"]},
+  {"q": "how many days will it take to reach my home", "expectIntent": "shipping", "mustMention": ["business days"]},
+  {"q": "how does kojic work on dark circles", "expectIntent": "kojic_acid", "mustMention": ["melanin"]}
 ]

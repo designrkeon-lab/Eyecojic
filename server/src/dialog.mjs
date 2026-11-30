@@ -240,7 +240,7 @@ export function createDialog(data = loadIntents()) {
 
     const aspect = aspectOf(text)
     if (aspect?.route && intentOf(aspect.route)) {
-      const own = best && best.score >= STRONG_SCORE ? best.intent : null
+      const own = best && best.score >= STRONG_SCORE && !META.has(best.intent) ? best.intent : null
       const context = !aspect.needsContext || aspect.topics.includes(state.intent) || USE_CONTEXT.test(normalize(text))
       if (own ? aspect.topics.includes(own) : context) return go(aspect.route)
     }

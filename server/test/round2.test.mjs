@@ -284,3 +284,27 @@ test('"when to apply" is its own aspect', () => {
   assert.equal(say('when will i see results').state.intent, 'results_timeline')
   assert.equal(say('when will it be delivered').state.intent, 'shipping')
 })
+
+// Iteration 7: causes behind the held-out misses (tested with different wording).
+test('four-letter typos with one dropped letter are corrected, and cues read the corrected text', () => {
+  assert.equal(say('how do i aply it').state.intent, 'how_to_use')
+  assert.equal(say('is it vgan').state.intent, 'formula_claims')
+  // Real short words are not rewritten.
+  assert.equal(say('what is the rate').state.intent, 'size_price')
+})
+
+test('a menu word ("start") never blocks an aspect question', () => {
+  assert.equal(say('what happens once i start the routine').state.intent, 'what_to_expect')
+  assert.equal(say('start').state.intent, 'welcome')
+})
+
+test('texture, timing and delivery question shapes', () => {
+  assert.equal(say('is the gel too greasy').state.intent, 'texture_feel')
+  assert.equal(say('is it good for oily skin').state.intent, 'suitable_for')
+  assert.equal(say('is it sticky under makeup?').state.intent, 'use_under_makeup')
+  assert.equal(say('why is it so slow to work').state.intent, 'how_it_works')
+  assert.equal(say('can i apply it at bed time').state.intent, 'morning_or_night')
+  assert.equal(say('how many days will it take to reach my home').state.intent, 'shipping')
+  assert.equal(say('should it go on the lid or below the eye').state.intent, 'where_to_apply')
+  assert.equal(say('how does kojic work on dark circles').state.intent, 'kojic_acid')
+})

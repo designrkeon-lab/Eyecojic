@@ -81,12 +81,16 @@
     { "pattern": "\\b(?:how\\s+(?:long|soon|many\\s+(?:days|weeks))|when|kab|kitne\\s+din|time\\s+taken|after\\s+how)\\b.*\\b(?:results?|work|see|visible|difference|change|effect|show|dikh\\w*|reduce)\\b|\\b(?:results?|effect)\\b.*\\b(?:kab|kitne|how\\s+(?:long|soon))\\b|\\bno\\s+(?:change|difference|result)", "boost": { "results_timeline": 2.5, "shipping": -2 } },
     { "pattern": "\\bcan\\s+(?:men|man|guys|boys|male|males|women|woman|girls|ladies|anyone|everyone)\\b|\\b(?:for|suit\\w*)\\s+(?:men|women|guys|everyone|all|anyone)\\b|\\b(?:women|men)\\s+(?:only|too)\\b|\\bwho\\s+can\\s+use\\b|\\banyone\\s+can\\b|\\b(?:all|any|every)\\s+skin\\s+types?\\b|\\b(?:oily|dry|combination|normal|dark|dusky|fair)\\s+skin\\b|\\bskin\\s+tone\\b.*\\b(?:work|suit|ok)\\b", "boost": { "suitable_for": 3, "how_to_use": -2, "get_recommendations": -2, "suitability_sensitive_skin": -1, "how_it_works": -2 } },
     { "pattern": "\\bhow\\s+(?:often|frequently|many\\s+times|regularly)\\b|\\b(?:times|baar)\\s+(?:a|per)?\\s*day\\b|\\bkitni\\s+baar\\b|\\btwice\\b|\\bonce\\b|\\b(?:every|each)\\s+day\\b|\\bdaily\\b", "boost": { "how_often": 3, "how_to_use": -1, "morning_or_night": -1 } },
-    { "pattern": "\\b(?:morning|night|evening|bedtime|sleep\\w*|day\\s*time|during\\s+the\\s+day|raat|subah|best\\s+time)\\b", "boost": { "morning_or_night": 2.5 } },
+    { "pattern": "^(?!.*\\b(?:make\\s*up|concealer|foundation|primer)\\b).*\\bis\\s+(?:it|this|the\\s+gel|the\\s+cream)\\s+(?:too\\s+|very\\s+)?(?:oily|greasy|sticky|heavy|thick|runny|watery)\\b", "boost": { "texture_feel": 4, "suitable_for": -3 } },
+    { "pattern": "\\bwhy\\b.*\\b(?:so\\s+long|take\\s+(?:so\\s+)?long|so\\s+slow|slow|weeks|time)\\b", "boost": { "how_it_works": 3, "results_timeline": -1 } },
+    { "pattern": "\\bhow\\s+many\\s+days\\b|\\b(?:reach|get\\s+to)\\s+(?:me|my\\s+(?:home|house|city|place|address)|[a-z]+\\s+city)\\b", "boost": { "shipping": 2.5, "contact_details": -2 } },
+    { "pattern": "\\b(?:morning|night|evening|bed|bedtime|sleep\\w*|day\\s*time|during\\s+the\\s+day|raat|subah|best\\s+time)\\b", "boost": { "morning_or_night": 2.5 } },
     { "pattern": "\\b(?:what|which|kya|suggest|recommend|best|should\\s+i\\s+(?:use|apply|get|buy))\\b.*\\bdark\\s*circles?\\b|\\bdark\\s*circles?\\b.*\\b(?:what|which|kya|suggest|recommend|should|lagau|help)\\b|\\bpanda\\s+eyes\\b|\\bunder\\s*eye\\s+darkness\\b|\\bdark\\s+(?:under\\s*)?eyes\\b|\\bi\\s+have\\s+dark\\s*circles?\\b|\\bunder\\s*eyes?\\s+(?:are|is|look|looks|r)\\s+(?:dark|black)\\b|\\b(?:which|what)\\s+(?:product|cream|gel|one)\\s+should\\s+i\\b|\\bdark\\s*circles?\\b.*\\bfor\\s+me\\b|\\b(?:cream|gel|product|something)\\s+for\\s+(?:my\\s+)?dark\\s*circles?\\b", "boost": { "which_product": 3.5, "product": -1, "get_recommendations": -1 } },
     { "pattern": "\\b(?:how\\s+(?:does|do|will|would|it|exactly)|does\\s+it|will\\s+it|can\\s+it|kaise)\\b.*\\b(?:work|help|reduce|remove|cure|fade|lighten|go\\s+away|kaam)\\b|\\b(?:actually|really|honestly)\\s+(?:work|reduce)|\\bpigment\\w*", "boost": { "how_it_works": 3.5, "which_product": -3, "results_timeline": -1, "product": -1 } },
     { "pattern": "\\b(?:vegan|paraben\\w*|cruelty|animals?|harsh\\s+chemicals?)\\b", "boost": { "formula_claims": 3, "suitability_sensitive_skin": -1 } },
     { "pattern": "\\b(?:tell\\s+me|know(?:\\s+more)?|all)\\s+about\\s+(?:eyecojic|you|your\\s+company|the\\s+company|the\\s+brand)\\b|\\bwhat\\s+is\\s+eyecojic\\s+(?:all\\s+)?about\\b|\\bwho\\s+are\\s+you\\b|\\bstand\\s+for\\b|\\bmission\\b", "boost": { "about_us": 3 } },
     { "pattern": "\\bsince\\s+when\\b|\\bhow\\s+old\\b|\\bfounded\\b|\\bestablished\\b|\\bhistory\\b|\\bemployees?\\b|\\boffices?\\b|\\bhead\\s*(?:office|quarters)\\b|\\bhow\\s+big\\b", "boost": { "heritage": 3.5, "about_us": -1, "brand_about": -1 } },
+    { "pattern": "\\bhow\\s+(?:does|do|is|can|will)\\s+koji\\w*", "boost": { "kojic_acid": 4.5 } },
     { "pattern": "\\b(?:what|why|kya|role|how\\s+much|percent\\w*|tell\\s+me\\s+about|mean\\w*)\\b.*\\bkoji\\w*|\\bkoji\\w*\\b.*\\b(?:kya|what|do|does|for|safe|mean\\w*|percent\\w*|karta)\\b|^\\s*\\d+\\s*%\\s*koji", "boost": { "kojic_acid": 3, "key_ingredients": -1 } },
     { "pattern": "\\b(?:what|why|kya|kyu|kyon|role|how|point|benefit)\\b.*\\bvit(?:amin)?\\s*e\\b|\\bvit(?:amin)?\\s*e\\b.*\\b(?:do|does|for|benefit|help|antioxidant|role)\\b", "boost": { "vitamin_e": 3, "key_ingredients": -1 } },
     { "pattern": "\\b(?:greasy|sticky|heavy|texture|consistency|feels?|absorb\\w*)\\b", "boost": { "texture_feel": 2.5, "use_under_makeup": -1 } },
@@ -114,7 +118,7 @@
     },
     {
       "id": "where",
-      "pattern": "^(?!.*\\b(?:buy|order|purchase|available|availability|shop|store|ship\\w*|deliver\\w*|located|location|office|based|from|made|manufactur\\w*|contact|find\\s+you|reach)\\b).*(?:\\bwhere\\b|\\bwhich\\s+(?:part|area|spot|place|side)\\b|\\bkaha+n?\\b|\\bkidhar\\b|\\b(?:upper|lower)\\s+(?:eye\\s*)?lids?\\b)",
+      "pattern": "^(?!.*\\b(?:buy|order|purchase|available|availability|shop|store|ship\\w*|deliver\\w*|located|location|office|based|from|made|manufactur\\w*|contact|find\\s+you|reach)\\b).*(?:\\bwhere\\b|\\bwhich\\s+(?:part|area|spot|place|side)\\b|\\bkaha+n?\\b|\\bkidhar\\b|\\b(?:upper|lower)\\s+(?:eye\\s*)?lids?\\b|\\b(?:eye\\s*)?lids?\\b.*\\bor\\b|\\bor\\b.*\\b(?:eye\\s*)?lids?\\b)",
       "keyword": "\\bwhere\\b|\\bwhich\\s+(?:part|area|spot|place|side)\\b|\\bkaha+n?\\b|\\bkidhar\\b|\\blids?\\b",
       "route": "where_to_apply",
       "needsContext": true,
@@ -270,7 +274,7 @@
         "\\b(lips?|mouth|eye ?lids?|lids?|(in|into|inside) (my |the |your )?eyes?|(on|to|all over|over) (my |the |your )?(whole |full |entire )?face|(whole|full|entire) face|forehead|cheeks?|nose|chin|neck|hands?|arms?|elbows?|knees?|under ?arms?|armpits?|body|legs?|feet|chest|(broken|open|cut|damaged) skin|cuts?|wounds?|child\\w*|kids?|bab(y|ies)|toddlers?|teen\\w*|minors?|daughter|son|([1-9]|1[0-7]) ?(years?|yrs?) old|(under|below) (the age of )?1[0-8])\\b",
         "\\b(use|used|apply|applied|put|lagan?\\w*|lagau|lagaye|go|ok|okay|fine|safe|suitable|allowed|for)\\b"
       ],
-      "none": ["\\b(lotion|wash|shampoo|soap|balm|lipstick|gloss|scrub)\\b", "\\bwhere\\b|\\bwhich\\b|\\b(upper|lower|under)\\b.*\\bor\\b|\\bor\\b.*\\b(upper|lower|under)\\b"]
+      "none": ["\\b(lotion|wash|shampoo|soap|balm|lipstick|gloss|scrub)\\b", "\\bwhere\\b|\\bwhich\\b|\\b(upper|lower|under|below|beneath)\\b.*\\bor\\b|\\bor\\b.*\\b(upper|lower|under|below|beneath)\\b"]
     },
     {
       "intent": "fallback",

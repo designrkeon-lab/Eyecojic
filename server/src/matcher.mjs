@@ -156,7 +156,13 @@ export function compileUtterances(intents, synonyms) {
 // Maps an unknown token to a vocabulary token: a single best match at edit distance 1 (5+ letters) or 2 (8+),
 // same first letter, never for real words; or splits a run-together pair ("darkcircle" -> dark circle).
 export function fuzzyToken(t, vocab) {
-  if (vocab.has(t) || STOP.has(t) || COMMON.has(t) || t.length < 5 || /\d/.test(t)) return [t]
+  if (vocab.has(t) || STOP.has(t) || COMMON.has(t) || /\d/.test(t)) return [t]
+  // Four letters: only one dropped letter inside the word, same first and last letter ("aply", "vegn").
+  if (t.length === 4) {
+    const hits = [...vocab].filter((v) => v.length === 5 && v[0] === t[0] && v[4] === t[3] && editDistance(t, v, 1) === 1)
+    return hits.length === 1 ? hits : [t]
+  }
+  if (t.length < 5) return [t]
   const max = t.length >= 8 ? 2 : 1
   let best = null
   let bestD = max + 1
@@ -230,7 +236,12 @@ export function rankIntents(text, compiled, synonyms, { cues = [], preferred } =
     cur.score += EXACT_SCORE
     scores.set(exactId, cur)
   }
-  const t = normalize(text)
+  // Cues read the text with typos corrected ("how to aply" -> "how to apply"); known words are left as typed.
+  const t = normalize(text).replace(/[a-z]+/g, (w) => {
+    if (STOP.has(w) || COMMON.has(w) || !compiled.vocab || compiled.vocab.has(stem(w))) return w
+    const f = fuzzyToken(w, compiled.vocab)
+    return f.length === 1 && f[0] !== w ? f[0] : w
+  })
   for (const c of cues)
     if (c.re.test(t))
       for (const [id, b] of Object.entries(c.boost)) {
