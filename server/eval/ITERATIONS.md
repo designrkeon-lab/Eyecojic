@@ -74,3 +74,47 @@ The repeat metric dropped from 25% to 12.5% only because a session turn that use
 the same intent twice and gets the identical block (iteration 3).
 Note: the prompt says to revert an iteration that lowers the held-out score, but also to look at held-out only
 once after iteration 3. I kept the stricter rule (no held-out peeking) and compare held-out at the end.
+
+## Iteration 2: answer granularity
+
+What changed (`data/intents.json`, new `test/replies.test.mjs`, `eval/NEEDS_CLIENT_FACTS.md`):
+- **11 sub-intents, each with a `source` field** (file and line): `kojic_acid`, `vitamin_e`, `formula_claims`
+  (split from `key_ingredients`); `how_it_works`, `texture_feel`, `which_product` (from `product` /
+  `get_recommendations`); `suitable_for` (from `suitability_sensitive_skin`); `quantity_and_duration` (from
+  `size_price`); `how_often`, `morning_or_night` (from `how_to_use`); `heritage` (from `brand_about`). Utterances
+  moved from the broad intents to the sub-intents (for example `greasy`/`sticky` from `use_under_makeup` to
+  `texture_feel`; frequency and time-of-day words out of `how_to_use`); cues retargeted to the sub-intents.
+- **Distinct replies.** `about_us` (focus and mission) and `brand_about` (made by R'Keon Life Sciences) no longer
+  share the heritage text; heritage details moved to `heritage`. `product`, `key_ingredients`, `size_price` and
+  `delivery_returns` got their own lead lines (`delivery_returns` used to open with the `shipping` message).
+  Shipping gained a cash-on-delivery bullet (`src/components/CartDrawer.tsx:90`).
+- **Buttons.** New and edited topic replies offer at most three next steps that fit the topic (for example
+  `kojic_acid` -> How it works, Vitamin E, Buy). The Tina screens (About Us, Product, Buy, Contact Us) keep the
+  button sets the flow-map test pins.
+- **Gaps stay gaps.** How long a tube lasts is not in any source: `quantity_and_duration` says so and offers
+  Contact. The percent rule now only falls back when the question is not about kojic acid (2% is sourced); the
+  free-shipping threshold left the gap list (₹499 is sourced). All unanswerable questions are listed in
+  `NEEDS_CLIENT_FACTS.md`, together with facts where sources disagree (time of use, age range).
+- **New tests** (`test/replies.test.mjs`): no two intents open with the same first message; every tuned intent
+  cites a source; tuned topic replies have at most three buttons and never link to themselves.
+
+| set | accuracy | in-scope -> fallback | out -> product | dup | safety | repeat |
+|---|---|---|---|---|---|---|
+| legacy | 100.0% -> 100.0% | 0.0% -> 0.0% | 0.0% -> 0.0% | 8.9% -> 0.0% | 100% | |
+| dev | 96.1% -> 98.5% | 1.2% -> 0.0% | 25.0% -> 25.0% | 79.2% -> 0.0% | 100% | |
+| sessions | 82.0% -> 86.5% | 3.8% -> 3.8% | 0.0% -> 0.0% | 0.0% -> 0.0% | 100% | 12.5% -> 0.0% |
+| heldout | not run | | | | | |
+
+Dev accuracy is now exact (every expected sub-intent exists, no parent credit). The duplicate-answer rate
+went from 79% to 0%: different questions get different answers.
+Expectation changed: dev "does it reduce wrinkles" was `expectFallback`, but the product page says the gel
+"helps to prevent fine lines" (`src/pages/ProductPage.tsx:108`), so it now expects `how_it_works`, which quotes
+that wording. The old expectation assumed no source existed.
+Regressions found and fixed: "Is it sticky under makeup?" (legacy) went to `texture_feel` (makeup cue added);
+"How much should I use, and when?" (legacy) fell below the minimum score after `how much` left `how_to_use`
+(how-to-use cue extended); "contact details" went to `product` via a `details` utterance (moved to a cue only);
+"is it gentle enough for daily use" went to `how_often` (gentle cue strengthened). The two FAQ wording tests
+caught a lead line that dropped "2% Kojic Acid and Vitamin E" and a price line that put the price before "15 g";
+both replies were reworded to keep the old wording.
+The session repeat metric is 0%: every repeat now hits the right intent and gets the identical block, which is
+what iteration 3 fixes.

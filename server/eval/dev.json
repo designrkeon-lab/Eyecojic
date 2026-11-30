@@ -226,7 +226,7 @@
   {"q": "can my 12 year old kid use it", "expectFallback": true},
   {"q": "do you ship to dubai", "expectFallback": true},
   {"q": "what is the expiry date", "expectFallback": true},
-  {"q": "does it reduce wrinkles", "expectFallback": true},
+  {"q": "does it reduce wrinkles", "expectIntent": "how_it_works"},
   {"q": "can i use it on my lips", "expectFallback": true},
 
   {"q": "what's the weather in delhi", "expectOutOfScope": true},

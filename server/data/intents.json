@@ -11,7 +11,22 @@
     "how_to_use": "How to use",
     "key_ingredients": "Ingredients",
     "shipping": "Delivery",
-    "returns": "Returns"
+    "returns": "Returns",
+    "heritage": "Our history",
+    "brand_about": "Who makes it",
+    "how_it_works": "How it works",
+    "texture_feel": "Texture",
+    "kojic_acid": "Kojic Acid",
+    "vitamin_e": "Vitamin E",
+    "formula_claims": "Formula",
+    "how_often": "How often",
+    "morning_or_night": "Morning or night",
+    "use_under_makeup": "Under makeup",
+    "suitable_for": "Who can use it",
+    "suitability_sensitive_skin": "Sensitive skin",
+    "size_price": "Price",
+    "quantity_and_duration": "Size and use",
+    "results_timeline": "Results"
   },
 
   "synonyms": {
@@ -53,20 +68,25 @@
 
   "_cues": "Question-type cues: a regex over the lower-cased message that raises or lowers candidate intents in keyword scoring. Safety rules run before these and are not affected.",
   "cues": [
-    { "pattern": "\\bhow\\s+(?:do|to|should|can|shall|would)?\\s*(?:i|we|you)?\\s*(?:use|apply|put|wear|lagau|lagaye)\\b|\\b(?:steps?|method|way|tarika|instructions?|directions?)\\b.*\\b(?:use|apply|lagan\\w*|put)\\b|\\bapplication\\b|\\b(?:tap|rub|massage)\\b", "boost": { "how_to_use": 2.5 } },
-    { "pattern": "\\b(?:which|what)\\s+(?:company|brand|firm)\\b|\\bwho\\s+(?:makes|made|manufactures?|owns|produces|is behind)\\b|\\bbelongs?\\s+to\\b|\\bparent\\s+company\\b|\\bkis\\s+company\\b|\\bmade\\s+by\\b|\\bmanufactur\\w*", "boost": { "brand_about": 4, "about_us": -2 } },
-    { "pattern": "\\bhow\\s+long\\b.*\\b(?:last|lasts|finish|run out|stay)\\b|\\b(?:last|lasts)\\b.*\\b(?:month|week|day)s?\\b|\\bhow\\s+much\\s+(?:quantity|product|gel)\\b|\\b(?:grams?|ml|net weight|quantity)\\b|\\bsize\\b", "boost": { "size_price": 3, "results_timeline": -3 } },
+    { "pattern": "\\bhow\\s+(?:do|to|should|can|shall|would)?\\s*(?:i|we|you)?\\s*(?:use|apply|put|wear|lagau|lagaye)\\b|\\b(?:steps?|method|way|tarika|instructions?|directions?)\\b.*\\b(?:use|apply|lagan\\w*|put)\\b|\\bapplication\\b|\\b(?:tap|rub|massage)\\b|\\bhow\\s+much\\s+should\\s+i\\s+(?:use|apply)\\b|\\bwhen\\s+(?:should|do)\\s+i\\s+(?:use|apply)\\b", "boost": { "how_to_use": 2.5 } },
+    { "pattern": "\\b(?:make\\s*up|concealer|foundation|primer)\\b", "boost": { "use_under_makeup": 2, "texture_feel": -1 } },
+    { "pattern": "\\b(?:which|what)\\s+(?:company|brand|firm)\\b|\\bwho\\s+(?:makes|made|manufactures?|owns|produces|is behind)\\b|\\bbelongs?\\s+to\\b|\\bparent\\s+company\\b|\\bkis\\s+company\\b|\\bmade\\s+by\\b|\\bmanufactur\\w*", "boost": { "brand_about": 4, "about_us": -2, "heritage": -1 } },
+    { "pattern": "\\bhow\\s+long\\b.*\\b(?:last|lasts|finish|run out|stay)\\b|\\b(?:last|lasts)\\b.*\\b(?:month|week|day)s?\\b|\\bhow\\s+much\\s+(?:quantity|product|gel)\\b|\\b(?:grams?|ml|net weight|quantity)\\b|\\bsize\\b", "boost": { "quantity_and_duration": 3.5, "results_timeline": -3, "size_price": -1 } },
     { "pattern": "\\b(?:how\\s+(?:long|soon|many\\s+(?:days|weeks))|when|kab|kitne\\s+din|time\\s+taken|after\\s+how)\\b.*\\b(?:results?|work|see|visible|difference|change|effect|show|dikh\\w*|reduce)\\b|\\b(?:results?|effect)\\b.*\\b(?:kab|kitne|how\\s+(?:long|soon))\\b|\\bno\\s+(?:change|difference|result)", "boost": { "results_timeline": 2.5, "shipping": -2 } },
-    { "pattern": "\\bcan\\s+(?:men|man|guys|boys|male|males|women|woman|girls|ladies|anyone|everyone)\\b|\\b(?:for|suit\\w*)\\s+(?:men|women|guys|everyone|all|anyone)\\b|\\b(?:women|men)\\s+(?:only|too)\\b|\\bwho\\s+can\\s+use\\b|\\banyone\\s+can\\b|\\b(?:all|any|every)\\s+skin\\s+types?\\b|\\b(?:oily|dry|combination|normal|dark|dusky|fair)\\s+skin\\b|\\bskin\\s+tone\\b.*\\b(?:work|suit|ok)\\b", "boost": { "suitability_sensitive_skin": 3, "how_to_use": -2, "get_recommendations": -2 } },
-    { "pattern": "\\bhow\\s+(?:often|frequently|many\\s+times|regularly)\\b|\\b(?:times|baar)\\s+(?:a|per)?\\s*day\\b|\\bkitni\\s+baar\\b|\\btwice\\b|\\bonce\\b|\\b(?:every|each)\\s+day\\b|\\bdaily\\b", "boost": { "how_to_use": 2 } },
-    { "pattern": "\\b(?:morning|night|evening|bedtime|sleep\\w*|day\\s*time|during\\s+the\\s+day|raat|subah|best\\s+time)\\b", "boost": { "how_to_use": 1.5 } },
-    { "pattern": "\\b(?:what|which|kya|suggest|recommend|best|should\\s+i\\s+(?:use|apply|get|buy))\\b.*\\bdark\\s*circles?\\b|\\bdark\\s*circles?\\b.*\\b(?:what|which|kya|suggest|recommend|should|lagau|help)\\b|\\bpanda\\s+eyes\\b|\\bunder\\s*eye\\s+darkness\\b|\\bdark\\s+(?:under\\s*)?eyes\\b|\\bi\\s+have\\s+dark\\s*circles?\\b", "boost": { "get_recommendations": 3, "product": -1 } },
-    { "pattern": "\\b(?:how\\s+(?:does|do|will|would|it|exactly)|does\\s+it|will\\s+it|can\\s+it|kaise)\\b.*\\b(?:work|help|reduce|remove|cure|fade|lighten|go\\s+away|kaam)\\b|\\b(?:actually|really|honestly)\\s+(?:work|reduce)|\\bpigment\\w*", "boost": { "product": 3, "get_recommendations": -3, "results_timeline": -1 } },
-    { "pattern": "\\b(?:vegan|paraben\\w*|cruelty|animals?|harsh\\s+chemicals?)\\b", "boost": { "key_ingredients": 3 } },
+    { "pattern": "\\bcan\\s+(?:men|man|guys|boys|male|males|women|woman|girls|ladies|anyone|everyone)\\b|\\b(?:for|suit\\w*)\\s+(?:men|women|guys|everyone|all|anyone)\\b|\\b(?:women|men)\\s+(?:only|too)\\b|\\bwho\\s+can\\s+use\\b|\\banyone\\s+can\\b|\\b(?:all|any|every)\\s+skin\\s+types?\\b|\\b(?:oily|dry|combination|normal|dark|dusky|fair)\\s+skin\\b|\\bskin\\s+tone\\b.*\\b(?:work|suit|ok)\\b", "boost": { "suitable_for": 3, "how_to_use": -2, "get_recommendations": -2, "suitability_sensitive_skin": -1 } },
+    { "pattern": "\\bhow\\s+(?:often|frequently|many\\s+times|regularly)\\b|\\b(?:times|baar)\\s+(?:a|per)?\\s*day\\b|\\bkitni\\s+baar\\b|\\btwice\\b|\\bonce\\b|\\b(?:every|each)\\s+day\\b|\\bdaily\\b", "boost": { "how_often": 3, "how_to_use": -1, "morning_or_night": -1 } },
+    { "pattern": "\\b(?:morning|night|evening|bedtime|sleep\\w*|day\\s*time|during\\s+the\\s+day|raat|subah|best\\s+time)\\b", "boost": { "morning_or_night": 2.5 } },
+    { "pattern": "\\b(?:what|which|kya|suggest|recommend|best|should\\s+i\\s+(?:use|apply|get|buy))\\b.*\\bdark\\s*circles?\\b|\\bdark\\s*circles?\\b.*\\b(?:what|which|kya|suggest|recommend|should|lagau|help)\\b|\\bpanda\\s+eyes\\b|\\bunder\\s*eye\\s+darkness\\b|\\bdark\\s+(?:under\\s*)?eyes\\b|\\bi\\s+have\\s+dark\\s*circles?\\b", "boost": { "which_product": 3.5, "product": -1, "get_recommendations": -1 } },
+    { "pattern": "\\b(?:how\\s+(?:does|do|will|would|it|exactly)|does\\s+it|will\\s+it|can\\s+it|kaise)\\b.*\\b(?:work|help|reduce|remove|cure|fade|lighten|go\\s+away|kaam)\\b|\\b(?:actually|really|honestly)\\s+(?:work|reduce)|\\bpigment\\w*", "boost": { "how_it_works": 3.5, "which_product": -3, "results_timeline": -1, "product": -1 } },
+    { "pattern": "\\b(?:vegan|paraben\\w*|cruelty|animals?|harsh\\s+chemicals?)\\b", "boost": { "formula_claims": 3, "suitability_sensitive_skin": -1 } },
     { "pattern": "\\b(?:tell\\s+me|know(?:\\s+more)?|all)\\s+about\\s+(?:eyecojic|you|your\\s+company|the\\s+company|the\\s+brand)\\b|\\bwhat\\s+is\\s+eyecojic\\s+(?:all\\s+)?about\\b|\\bwho\\s+are\\s+you\\b|\\bstand\\s+for\\b|\\bmission\\b", "boost": { "about_us": 3 } },
-    { "pattern": "\\bsince\\s+when\\b|\\bhow\\s+old\\b|\\bfounded\\b|\\bestablished\\b|\\bhistory\\b|\\bemployees?\\b|\\boffices?\\b|\\bhead\\s*(?:office|quarters)\\b|\\bhow\\s+big\\b", "boost": { "brand_about": 3, "about_us": -1 } },
+    { "pattern": "\\bsince\\s+when\\b|\\bhow\\s+old\\b|\\bfounded\\b|\\bestablished\\b|\\bhistory\\b|\\bemployees?\\b|\\boffices?\\b|\\bhead\\s*(?:office|quarters)\\b|\\bhow\\s+big\\b", "boost": { "heritage": 3.5, "about_us": -1, "brand_about": -1 } },
+    { "pattern": "\\b(?:what|why|kya|role|how\\s+much|percent\\w*|tell\\s+me\\s+about|mean\\w*)\\b.*\\bkoji\\w*|\\bkoji\\w*\\b.*\\b(?:kya|what|do|does|for|safe|mean\\w*|percent\\w*|karta)\\b|^\\s*\\d+\\s*%\\s*koji", "boost": { "kojic_acid": 3, "key_ingredients": -1 } },
+    { "pattern": "\\b(?:what|why|kya|kyu|kyon|role|how|point|benefit)\\b.*\\bvit(?:amin)?\\s*e\\b|\\bvit(?:amin)?\\s*e\\b.*\\b(?:do|does|for|benefit|help|antioxidant|role)\\b", "boost": { "vitamin_e": 3, "key_ingredients": -1 } },
+    { "pattern": "\\b(?:greasy|sticky|heavy|texture|consistency|feels?|absorb\\w*)\\b", "boost": { "texture_feel": 2.5, "use_under_makeup": -1 } },
+    { "pattern": "\\bhow\\s+much\\s+(?:gel|product|cream|quantity|should\\s+i\\s+(?:take|squeeze))\\b|\\b(?:per|each)\\s+(?:use|application|time)\\b", "boost": { "quantity_and_duration": 3, "size_price": -2 } },
     { "pattern": "\\b(?:details?|info|information|overview|describe|description|benefits?)\\b", "boost": { "product": 1.5 } },
-    { "pattern": "\\bis\\s+(?:it|this|the\\s+gel)\\s+safe\\b|\\bsafe\\s+(?:for|to|near)\\b|\\bgentle\\b|\\bside\\s*effects?\\b|\\breacts?\\s+easily\\b", "boost": { "suitability_sensitive_skin": 2, "how_to_use": -1 } },
+    { "pattern": "\\bis\\s+(?:it|this|the\\s+gel)\\s+safe\\b|\\bsafe\\s+(?:for|to|near)\\b|\\bgentle\\b|\\bside\\s*effects?\\b|\\breacts?\\s+easily\\b", "boost": { "suitability_sensitive_skin": 3, "how_to_use": -1, "how_often": -2 } },
     { "pattern": "\\bkitn[ae]\\s+(?:ka|ki|ke|price|paise|rupa\\w*|rs)\\b|\\bkitne\\s+(?:paise|rupa\\w*)\\b|\\brate\\s+kya\\b|\\bhow\\s+much\\s+(?:is\\s+it\\s+)?(?:in\\s+)?(?:rupees|rs|inr)\\b", "boost": { "size_price": 3 } },
     { "pattern": "\\bcod\\b|cash\\s+on\\s+delivery", "boost": { "shipping": 3, "buy": -2 } },
     { "pattern": "\\b(?:right|best|perfect)\\s+(?:routine|product|one)\\s+for\\s+me\\b|\\bpersonali[sz]ed\\b|\\bsuits?\\s+(?:my|me)\\b|\\baccording\\s+to\\s+my\\b|\\bbased\\s+on\\s+my\\b", "boost": { "get_recommendations": 2.5 } }
@@ -99,7 +119,12 @@
     },
     {
       "intent": "fallback",
-      "all": ["\\b(shelf life|expir\\w*|storage|store it|batch|inci|full ingredient\\w*|all ingredients|ingredient list|allergen\\w*|patch test\\w*|child\\w*|kids?|clinical\\w*|stud(y|ies)|percent\\w*|discount\\w*|coupon\\w*|promo\\w*|offers?|loyalty|international\\w*|outside india|abroad|overseas|retinol|hyaluronic|niacinamide|caffeine|peptide\\w*|other products?|threshold|minimum order|puff\\w*|eye bags|bags under|lips?|dubai|uae|usa|uk|canada|australia|singapore|nepal|bangladesh|sri lanka|other countr\\w*)\\b"]
+      "all": ["\\b(shelf life|expir\\w*|storage|store it|batch|inci|full ingredient\\w*|all ingredients|ingredient list|allergen\\w*|patch test\\w*|child\\w*|kids?|clinical\\w*|stud(y|ies)|discount\\w*|coupon\\w*|promo\\w*|offers?|loyalty|international\\w*|outside india|abroad|overseas|retinol|hyaluronic|niacinamide|caffeine|peptide\\w*|other products?|minimum order|puff\\w*|eye bags|bags under|lips?|dubai|uae|usa|uk|canada|australia|singapore|nepal|bangladesh|sri lanka|other countr\\w*)\\b"]
+    },
+    {
+      "intent": "fallback",
+      "all": ["\\bpercent\\w*|\\bconcentration\\b"],
+      "none": ["\\bkoji\\w*"]
     },
     {
       "intent": "welcome",
@@ -146,43 +171,129 @@
     },
 
     "about_us": {
+      "source": "server/data/eyecojic_tina_flow_map.json intents.EW_AboutUs (focus, mission); src/pages/About.tsx:61 (research with specialists)",
       "replies": [
-        "At EyeCojic we focus on care for dark circles and under-eye concerns:\n• **Heritage:** Eyecojic comes from a legacy of eye care that dates back to 1973\n• **Research:** the formula was developed through research with specialists and scientists who work on eye issues\nYou can read more on our [About page](/about)."
+        "EyeCojic is an under-eye care brand built around one concern, dark circles:\n• **Focus:** care for dark circles and under-eye concerns\n• **Mission:** science-backed products that help you feel confident with a refreshed look\n• **Research:** the formula was developed with specialists and scientists who work on eye issues\nYou can read more on our [About page](/about)."
       ],
       "buttons": ["product", "get_recommendations", "buy", "contact_us", "main_menu"],
-      "utterances": ["about us", "about eyecojic", "your company", "mission", "eyecojic company", "know more about you"]
+      "utterances": ["about us", "your company", "mission", "eyecojic company", "know more about you", "about brand", "who are you"]
     },
 
     "brand_about": {
+      "source": "src/pages/Shop.tsx:12 (created by R'Keon Life Sciences, ophthalmic care since 1973); src/pages/About.tsx:61 (house of R'Keon Life Sciences, research)",
       "replies": [
-        "Eyecojic comes from a legacy of eye care that dates back to 1973:\n• **RLS:** a trusted name in ophthalmic care in India, started in 1973\n• **Reach:** a pan-India presence and more than 250 employees\n• **Offices:** a head office in Prayagraj and a corporate office in Noida, Uttar Pradesh\n• **Research:** the Eyecojic formula was developed through research with specialists and scientists who work on eye issues"
+        "Eyecojic is made by R'Keon Life Sciences (RLS):\n• **Who:** a trusted name in ophthalmic (eye) care in India since 1973\n• **Research:** the Eyecojic formula was developed with specialists and scientists who work on eye issues\n• **More:** see our [About page](/about)"
       ],
-      "buttons": ["about_us", "product", "main_menu"],
-      "utterances": ["who makes", "makes eyecojic", "made by", "manufacturer", "manufactured", "rls", "history", "company history", "1973", "founded", "brand", "ophthalmic", "owner"]
+      "buttons": ["heritage", "product", "main_menu"],
+      "utterances": ["who makes", "makes eyecojic", "made by", "manufacturer", "manufactured", "rls", "rkeon", "keon", "brand", "ophthalmic", "owner", "parent company"]
+    },
+
+    "heritage": {
+      "source": "src/pages/About.tsx:32 (1973, 250+ employees, pan-India, Prayagraj and Noida); src/pages/About.tsx:45; src/sections/Solution.tsx:7 (50+ years)",
+      "replies": [
+        "RLS, the company behind Eyecojic, was started in 1973:\n• **Experience:** more than 50 years in eye care\n• **Team:** more than 250 employees, with a pan-India presence\n• **Offices:** a head office in Prayagraj and a corporate office in Noida, Uttar Pradesh"
+      ],
+      "buttons": ["brand_about", "product", "main_menu"],
+      "utterances": ["history", "company history", "1973", "founded", "since when", "how old", "established", "employees", "offices", "head office", "heritage", "legacy"]
     },
 
     "product": {
+      "source": "src/sections/FAQ.tsx:7 (what it does); src/data/products.ts:20-27; src/sections/Difference.tsx:8",
       "replies": [
-        "Eyecojic Under Eye Gel is a light, cooling gel:\n• **Formula:** 2% Kojic Acid and Vitamin E\n• **Made to:** reduce the appearance of dark circles, brighten the under-eye area and nourish the delicate skin around the eyes\n• **Texture:** lightweight, and absorbs quickly without a sticky residue"
+        "Eyecojic Under Eye Gel is our one product, made for dark circles:\n• **Formula:** 2% Kojic Acid and Vitamin E\n• **Made to:** reduce the appearance of dark circles, brighten the under-eye area and nourish the delicate skin around the eyes\n• **Format:** a light, cooling gel in a 15 g tube"
       ],
       "buttons": ["buy", "get_recommendations", "contact_us", "about_us", "main_menu"],
-      "utterances": ["product", "products", "what does it do", "what is it", "dark circles", "dark circle", "under eye gel", "eye gel", "benefits", "benefit", "texture", "cooling", "brighten", "puffiness", "under eye"]
+      "utterances": ["product", "products", "what does it do", "what is it", "under eye gel", "eye gel", "benefits", "benefit", "brighten"]
+    },
+
+    "how_it_works": {
+      "source": "src/pages/ProductPage.tsx:108 (lighten, prevent fine lines, even skin tone); src/pages/ProductPage.tsx:118 (kojic acid restrains melanin via tyrosinase); src/sections/FAQ.tsx:7,15 (reduce appearance, 2 to 4 weeks)",
+      "replies": [
+        "Here is how it works on dark circles:\n• **Kojic Acid (2%):** a skin-brightening agent that helps restrain melanin formation, so dark circles look lighter over time\n• **Vitamin E:** nourishes and protects the delicate under-eye skin\n• **Also:** the product page says it helps prevent fine lines and even out skin tone\n• **What to expect:** it reduces the appearance of dark circles; most customers see a visible difference in 2 to 4 weeks of daily use, and results vary"
+      ],
+      "buttons": ["how_to_use", "results_timeline", "buy"],
+      "utterances": ["how does it work", "how it works", "mechanism", "pigmentation", "pigment", "melanin", "lighten", "fade", "cure", "remove", "go away", "fine lines", "wrinkle", "even skin tone"]
+    },
+
+    "texture_feel": {
+      "source": "src/sections/FAQ.tsx:7,23 (light, cooling, absorbs quickly, no sticky residue); src/sections/Difference.tsx:8 (no greasiness); src/sections/Ritual.tsx:20 (hydrated and revived)",
+      "replies": [
+        "It is a light, cooling gel that does not feel heavy:\n• **Feel:** lightweight and non-greasy\n• **Absorbs:** quickly, with no sticky residue\n• **After:** the skin feels hydrated and refreshed"
+      ],
+      "buttons": ["use_under_makeup", "how_to_use", "buy"],
+      "utterances": ["texture", "feel", "greasy", "sticky", "residue", "oily feel", "heavy", "light", "lightweight", "cooling", "consistency", "absorb", "gel or cream"]
+    },
+
+    "which_product": {
+      "source": "src/sections/FAQ.tsx:7,11,15; src/pages/Shop.tsx:13 (best treatment: Eyecojic, morning and evening)",
+      "replies": [
+        "For dark circles, Eyecojic Under Eye Gel is the one to try:\n• **Made for:** reducing the appearance of dark circles and brightening the under-eye area\n• **Key ingredients:** 2% Kojic Acid and Vitamin E\n• **Routine:** a pea-sized amount, morning and evening; most people see a difference in 2 to 4 weeks"
+      ],
+      "buttons": ["how_to_use", "buy", "get_recommendations"],
+      "utterances": ["best for dark circles", "panda eyes", "dark circles help", "something for dark circles"]
     },
 
     "key_ingredients": {
+      "source": "src/sections/FAQ.tsx:7,19; src/pages/ProductPage.tsx:124-125 (ingredients section)",
       "replies": [
-        "The gel contains 2% Kojic Acid and Vitamin E:\n• **Kojic Acid:** described on our site as a targeted ingredient that helps fade the look of dark under-eye circles\n• **Vitamin E:** an antioxidant that helps protect the delicate skin around the eyes\n• **Formula:** paraben-free, vegan and cruelty-free"
+        "The gel has two key ingredients, 2% Kojic Acid and Vitamin E:\n• **Kojic Acid (2%):** helps lighten dark circles and brighten the under-eye area\n• **Vitamin E:** an antioxidant that nourishes and protects the skin around the eyes\n• **Free from:** parabens; the formula is also vegan and cruelty-free"
       ],
-      "buttons": ["product", "buy", "main_menu"],
-      "utterances": ["ingredients", "ingredient", "kojic acid", "kojic", "vitamin e", "vitamin", "formula", "paraben", "vegan", "cruelty free", "contains", "contain", "made of", "made from", "chemicals"]
+      "buttons": ["kojic_acid", "vitamin_e", "main_menu"],
+      "utterances": ["ingredients", "ingredient", "contains", "contain", "made of", "made from", "chemicals", "composition", "contents", "actives"]
+    },
+
+    "kojic_acid": {
+      "source": "src/pages/ProductPage.tsx:118 (skin-brightening agent, tyrosinase-inhibitory); src/sections/Ingredients.tsx:17-21 (fungi-sourced, suppresses melanin synthesis); src/sections/Solution.tsx:5 (2%)",
+      "replies": [
+        "Kojic acid is the main active ingredient, at 2%:\n• **What it is:** a skin-brightening agent, described on our site as fungi-sourced\n• **What it does:** it slows the enzyme (tyrosinase) the skin uses to make melanin, which helps fade the look of dark under-eye circles\n• **With:** Vitamin E, which nourishes the skin around the eyes"
+      ],
+      "buttons": ["how_it_works", "vitamin_e", "buy"],
+      "utterances": ["kojic acid", "kojic", "tyrosinase", "brightening agent"]
+    },
+
+    "vitamin_e": {
+      "source": "src/pages/ProductPage.tsx:125 (antioxidant protection, nourishes); src/sections/Ingredients.tsx:27-30 (free radicals, hydration, barrier)",
+      "replies": [
+        "Vitamin E is the second active ingredient:\n• **Role:** an antioxidant that helps protect the delicate skin around the eyes\n• **Care:** nourishes and hydrates the under-eye area\n• **Why there:** described on our site as countering stress from screen time and environmental fatigue"
+      ],
+      "buttons": ["kojic_acid", "how_it_works", "buy"],
+      "utterances": ["vitamin e", "vitamin", "antioxidant", "tocopherol"]
+    },
+
+    "formula_claims": {
+      "source": "src/sections/FAQ.tsx:19 (dermatologically tested, paraben-free, vegan, cruelty-free); server/data/eyecojic_tina_flow_map.json intents.EW_Product (free from harsh chemicals)",
+      "replies": [
+        "Here is what the formula is free from and how it is tested:\n• **Paraben-free:** yes\n• **Vegan and cruelty-free:** yes\n• **Harsh chemicals:** described as free from harsh chemicals\n• **Dermatologically tested:** yes"
+      ],
+      "buttons": ["key_ingredients", "suitability_sensitive_skin", "buy"],
+      "utterances": ["paraben", "parabens", "vegan", "cruelty free", "cruelty", "animal", "animals", "tested on animals", "harsh chemicals", "chemical free"]
     },
 
     "how_to_use": {
+      "source": "src/sections/FAQ.tsx:11; src/sections/Ritual.tsx:8-20",
       "replies": [
         "Here is how to use it:\n• Dot a pea-sized amount onto your ring finger\n• Gently tap it around the under-eye area, from the inner corner to the outer corner\n• Let it absorb completely\n• Use it in the morning and evening on clean skin"
       ],
-      "buttons": ["product", "buy", "main_menu"],
-      "utterances": ["how to use", "use", "apply", "application", "directions", "instructions", "routine", "how much", "pea sized", "when to apply", "morning", "night", "evening", "daily", "how often", "times a day"]
+      "buttons": ["how_often", "use_under_makeup", "buy"],
+      "utterances": ["how to use", "use", "apply", "application", "directions", "instructions", "routine", "pea sized", "tap", "rub", "massage", "steps"]
+    },
+
+    "how_often": {
+      "source": "src/sections/FAQ.tsx:11,15 (morning and evening, consistent daily use); src/sections/Difference.tsx:9 (gentle enough for daily use)",
+      "replies": [
+        "Use it twice a day, every day:\n• **When:** every morning and every evening, on clean skin\n• **Daily use:** yes, it is gentle enough for daily use\n• **Why:** consistent daily use is what brings a visible difference in 2 to 4 weeks"
+      ],
+      "buttons": ["morning_or_night", "how_to_use", "results_timeline"],
+      "utterances": ["how often", "times a day", "twice", "once", "daily", "every day", "frequency", "frequently", "regularly"]
+    },
+
+    "morning_or_night": {
+      "source": "src/sections/FAQ.tsx:11,15,23 (morning and evening; under makeup)",
+      "replies": [
+        "Both: use it in the morning and at night.\n• **Morning:** it absorbs quickly with no sticky residue, so it sits well under makeup\n• **Night:** apply it on clean skin as part of your evening routine\n• **Best results:** morning and night, every day"
+      ],
+      "buttons": ["how_to_use", "use_under_makeup", "buy"],
+      "utterances": ["morning", "night", "evening", "bedtime", "before sleep", "day time", "daytime", "night cream", "when to apply", "best time", "raat", "subah"]
     },
 
     "results_timeline": {
@@ -194,35 +305,57 @@
     },
 
     "suitability_sensitive_skin": {
+      "source": "src/sections/FAQ.tsx:19; src/sections/Difference.tsx:9",
       "replies": [
         "The gel is dermatologically tested and designed to be gentle enough for daily use around the delicate eye area. It is paraben-free, vegan and cruelty-free."
       ],
-      "buttons": ["key_ingredients", "buy", "main_menu"],
-      "utterances": ["sensitive skin", "sensitive", "safe", "safety", "dermatologically tested", "dermatologist tested", "tested", "gentle", "skin type", "oily skin", "dry skin", "combination skin", "harsh"]
+      "buttons": ["suitable_for", "formula_claims", "buy"],
+      "utterances": ["sensitive skin", "sensitive", "safe", "safety", "dermatologically tested", "tested", "gentle", "harsh", "side effect", "side effects"]
+    },
+
+    "suitable_for": {
+      "source": "server/data/eyecojic_tina_flow_map.json intents.EW_Product (all skin types, men and women aged 16 to 35); src/sections/Difference.tsx:9 (sensitive skin); server/data/intents.json recommendation (same for every skin tone)",
+      "replies": [
+        "It is made for a wide range of people:\n• **Men and women:** yes, both; it has been described as suited to ages 16 to 35\n• **Skin types:** described as safe for all skin types, including sensitive skin\n• **Skin tones:** it is the same gel for every skin tone"
+      ],
+      "buttons": ["suitability_sensitive_skin", "how_to_use", "buy"],
+      "utterances": ["men", "man", "guys", "male", "women", "woman", "unisex", "who can use", "skin type", "oily skin", "dry skin", "combination skin", "skin tone", "age", "everyone", "anyone"]
     },
 
     "use_under_makeup": {
+      "source": "src/sections/FAQ.tsx:23",
       "replies": [
         "Yes. The gel absorbs quickly and leaves no sticky residue, so it works as a base before concealer or other makeup."
       ],
-      "buttons": ["how_to_use", "buy", "main_menu"],
-      "utterances": ["makeup", "make up", "under makeup", "concealer", "primer", "sticky", "residue", "foundation", "greasy", "oily feel"]
+      "buttons": ["morning_or_night", "texture_feel", "buy"],
+      "utterances": ["makeup", "make up", "under makeup", "concealer", "primer", "foundation"]
     },
 
     "size_price": {
+      "source": "src/data/products.ts:21-22 (price 349, 15 g); src/pages/ProductPage.tsx (inclusive of all taxes)",
       "replies": [
-        "Here are the size and price:\n• **Size:** 15 g pack\n• **Price:** Rs. 349, as shown on the [product page](/product/Eyecojic-under-eye-gel)\n• **Note:** prices can change, so the product page is the source of truth at checkout"
+        "Here is the price of the 15 g tube:\n• **Price:** Rs. 349, inclusive of all taxes, as shown on the [product page](/product/Eyecojic-under-eye-gel)\n• **Note:** prices can change, so the product page is the source of truth at checkout"
       ],
-      "buttons": ["buy", "main_menu"],
-      "utterances": ["price", "cost", "costs", "how much", "how much cost", "size", "grams", "gram", "15 g", "rs", "rupees", "inr", "mrp", "quantity", "tube", "pack", "expensive", "cheap"]
+      "buttons": ["buy", "shipping", "main_menu"],
+      "utterances": ["price", "cost", "costs", "how much cost", "rs", "rupees", "inr", "mrp", "expensive", "cheap", "rate", "affordable"]
+    },
+
+    "quantity_and_duration": {
+      "source": "src/data/products.ts:22 (15 g); src/sections/FAQ.tsx:11 (pea-sized amount, morning and evening). How long a tube lasts is not stated anywhere: see server/eval/NEEDS_CLIENT_FACTS.md",
+      "replies": [
+        "Here is how much you get and how much to use:\n• **Size:** a 15 g tube\n• **Each use:** a pea-sized amount\n• **How often:** morning and evening\n• **How long a tube lasts:** we do not have an exact figure, because it depends on how much you apply; our team can tell you more"
+      ],
+      "buttons": ["size_price", "how_to_use", "contact_us"],
+      "utterances": ["size", "grams", "gram", "15 g", "15g", "quantity", "net weight", "how long last", "last", "lasts", "per use", "each time", "how much gel", "how much product"]
     },
 
     "shipping": {
+      "source": "src/pages/TermsConditions.tsx:28-32 (dispatch, delivery, charges, free shipping); src/components/CartDrawer.tsx:90 (prepaid orders 499+, COD calculated at checkout)",
       "replies": [
-        "Here is how delivery works:\n• **Dispatch:** orders placed on the website are usually dispatched within 2 to 3 business days of order confirmation\n• **Delivery time:** standard shipping within India typically takes 5 to 7 business days\n• **Delays:** delivery times are estimates and can be delayed by courier issues, holidays or other causes\n• **Charges:** shipping charges, if any, are shown at checkout before you confirm\n• **Free shipping:** on prepaid orders of ₹499 or more (the threshold can change and the current one is shown in your cart)"
+        "Here is how delivery works:\n• **Dispatch:** orders placed on the website are usually dispatched within 2 to 3 business days of order confirmation\n• **Delivery time:** standard shipping within India typically takes 5 to 7 business days\n• **Delays:** delivery times are estimates and can be delayed by courier issues, holidays or other causes\n• **Charges:** shipping charges, if any, are shown at checkout before you confirm\n• **Free shipping:** on prepaid orders of ₹499 or more (the threshold can change and the current one is shown in your cart)\n• **Cash on delivery:** COD charges, if any, are calculated at checkout"
       ],
       "buttons": ["returns", "buy", "main_menu"],
-      "utterances": ["delivery", "deliver", "delivered", "shipping", "ship", "shipped", "dispatch", "dispatched", "courier", "how long delivery", "delivery time", "how many days", "arrive", "free shipping", "shipping charges", "when will it arrive"]
+      "utterances": ["delivery", "deliver", "delivered", "shipping", "ship", "shipped", "dispatch", "dispatched", "courier", "how long delivery", "delivery time", "how many days", "arrive", "free shipping", "shipping charges", "when will it arrive", "cod", "cash on delivery", "free delivery"]
     },
 
     "returns": {
@@ -234,8 +367,12 @@
     },
 
     "delivery_returns": {
-      "replies": ["@shipping", "@returns"],
-      "buttons": ["buy", "contact_us", "main_menu"],
+      "source": "src/pages/TermsConditions.tsx:28-45; src/components/CartDrawer.tsx:90",
+      "replies": [
+        "Delivery and returns in short. Delivery:\n• **Dispatch:** usually within 2 to 3 business days of order confirmation\n• **Delivery time:** typically 5 to 7 business days within India\n• **Free shipping:** on prepaid orders of ₹499 or more",
+        "Returns:\n• **Window:** within 7 days of delivery, if the product is unused, unopened and in its original packaging\n• **Refund:** to the original payment method within 7 to 10 business days of inspection\n• **Marketplaces:** orders from Amazon, Flipkart or Myntra are returned through their own policy"
+      ],
+      "buttons": ["shipping", "returns", "buy"],
       "utterances": ["delivery returns", "delivery and returns", "shipping returns", "shipping and returns", "delivery refund"]
     },
 
