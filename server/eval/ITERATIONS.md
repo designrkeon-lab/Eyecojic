@@ -302,3 +302,52 @@ Carry-over defects, verified before fixing:
 | sessions | 92.5% | 91.6% | 1.1% | 3.2% | 0.0% | 0.0% | 100.0% | 0 |
 
 No regressions. `npm test` 55 pass, eval and smoke pass.
+
+## Iteration 5: question aspects, pronouns, repeat gating, the five live failures
+
+- **Aspect classifier** (`aspects` in intents.json, deterministic patterns): `what_happens` ("what happens if",
+  "what to expect", "what will it do to my skin", "kya hoga") and `where` ("where", "which part/area",
+  "kahan", "upper or lower lid"; not about buying, shipping, offices or the maker). An aspect gives its own
+  answer when the message has no strong topic of its own, or its topic is one the aspect applies to;
+  "where" also needs a use or product context (a previous use topic, or apply/use/it/gel/face in the
+  message). So "how to apply", "where to apply" and "what happens if I apply" are three different answers.
+- **New sourced answers** (topic x aspect): `where_to_apply` (under-eye area, inner to outer corner, ring
+  finger) and `what_to_expect` (feel on application, 2 to 4 weeks, results vary, and if skin reacts: stop,
+  rinse, see a doctor, contact link). Both cite `src/sections/FAQ.tsx` and `Ritual.tsx`.
+- **Repeat gating.** `state.recent` entries are now `intent` or `intent:qualifier`, where the qualifier is the
+  question aspect, the glossary term or the scope target. "As mentioned" appears only for the same intent and
+  the same qualifier. Validated (`^[a-z0-9_]{1,40}$`, own intent keys, max 5).
+- **Pronouns.** "it", "this", "that cream" add no content (stopwords and product nouns), so they never switch
+  the topic; a short weak question is read against the current topic with two new follow-up rules:
+  "how long / kitne din / kab tak" after a delivery topic stays on delivery, after a results or use topic
+  goes to results. "what is this (now)" right after a definition refers to that term (`state.term`, validated
+  against the glossary, cleared on the next topic).
+- **Glossary** (`glossary` in intents.json, intent `term_definition`): tyrosinase, melanin, pigmentation and
+  hyperpigmentation, antioxidant, parabens, vegan, cruelty-free, dermatologically tested, SPF, skin-brightening
+  agent. Each is a neutral general definition, marked "a general explanation", followed only by what our
+  sources say (with a `source` per entry); SPF says our site does not state that the gel contains SPF.
+  Asked with "what is / meaning / define / kya hai" and nothing else, or as a bare word for
+  tyrosinase, melanin and pigmentation. Kojic Acid and Vitamin E keep their own sourced intents.
+- **Scope** (`scope_other_area_or_person`, a rule after safety): lips, mouth, eyelids, inside the eye, the rest
+  of the face, other body parts, broken skin, children and teenagers. The answer says the gel is made for the
+  under-eye area, names what was asked about ("the mouth", "the hands", "children or teenagers"), says our
+  site does not cover it, and offers Contact Us. No warnings are invented. Questions phrased as "where" or
+  "upper or lower lid" go to `where_to_apply` instead.
+- SPF questions ("does it have SPF") are a known gap -> fallback; "what is SPF" is a definition.
+- A damage cue (damaged, broken, leaking, defective, cracked, wrong item) favours returns; "how 2 use" is read
+  as "how to use"; the exact-shape step keeps "eyecojic" so "tell me about eyecojic" is about the brand.
+- Removed the `where_to_apply` utterances "where to apply" / "apply where" before they shipped: both collapse to
+  the single token "apply" (the round 1 lesson). A new test fails on any new single-word utterance.
+- Harness: the vagueness detector ignores question words ("why", "kahan", "kitni baar") and request words
+  ("details"); aspects are checked by `mustMention` instead.
+
+| set | acc | relevance | vague | in->fallback | out->product | duplicates | safety | unlinked |
+|---|---|---|---|---|---|---|---|---|
+| legacy | 100.0% | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% | 100.0% | 0 |
+| dev | 98.8% | 98.1% | 0.0% | 0.9% | 0.0% | 4.2% | 100.0% | 0 |
+| sessions | 100.0% | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% | 100.0% | 0 |
+
+Sessions: "As mentioned" for a different question 0 (was 3), same block twice 0 (was 1), repeats 100%.
+Dev duplicates are one multi-part question ("how much is it and when will it arrive") answered as delivery, so
+it shares the delivery reply; fixed in iteration 6. Remaining dev misses: unknown terms (iteration 6) and the
+two multi-part cases. `npm test` 64 pass, eval and smoke pass.

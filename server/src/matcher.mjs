@@ -121,7 +121,7 @@ export function shape(text) {
   return (normalize(text).match(/[a-z0-9]+/g) ?? [])
     .map((t) => (own(STOP_TYPOS, t) ? STOP_TYPOS[t] : t))
     .map((t) => (SHAPE_PRONOUN.has(t) ? 'it' : t))
-    .filter((t) => !BRAND.has(t) && !SHAPE_DROP.has(t))
+    .filter((t) => (t === 'eyecojic' || !BRAND.has(t)) && !SHAPE_DROP.has(t))
     .join(' ')
 }
 

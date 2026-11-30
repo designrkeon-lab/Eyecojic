@@ -13,6 +13,8 @@ import {
   normalize,
   onlyBrandWords,
   rankIntents,
+  shape,
+  tokenize,
 } from './matcher.mjs'
 
 export const INTENTS_FILE = join(dirname(fileURLToPath(import.meta.url)), '..', 'data', 'intents.json')
@@ -28,6 +30,14 @@ export const MARGIN = 0.35
 // Intents that are navigation, safety or meta replies: never "repeated", never part of a clarify or multi-part.
 const META = new Set([...SAFETY, 'welcome', 'main_menu', 'thanks', 'fallback', 'clarify', 'out_of_scope', 'comparison_decline'])
 const RECENT_MAX = 5
+// A definition question: "what is", "what are", "what does ... mean", "meaning", "define", "kya hai".
+const DEFINE = /^\W*(?:what|wht|wat)\s*(?:is|are|r|'s|s)\b|\bwhats\b|\bwhat\s+(?:does|do)\b.*\bmean\b|\bmeaning\b|\bmeans\b|\bdefine\b|\bdefinition\b|\bexplain\b|\bkya\s+(?:hai|hota|hoti|he|h)\b|\bmatlab\b/
+// Words allowed next to a term in a definition question (after stopwords are removed).
+const DEFINE_REST = new Set(['mean', 'meaning', 'define', 'definition', 'explain', 'hota', 'hoti', 'he', 'h', 'now', 'again', 'exactly', 'actually', 'word', 'term', 'matlab', 'whats', 'pl', 'pls', 'plz', 'simple', 'word', 'mea', 'kind', 'thing'])
+// "what is this now", "what does that mean": a definition question about the previous term (shape form).
+const PRONOUN_DEFINE = /^(?:what\s+(?:is|are|s|does)\s+it|it\s+means?|whats\s+it|it\s+kya\s+(?:hai|hota))(?:\s+mean)?(?:\s+(?:now|again|exactly))?$/
+// A message about using or applying it, for the "where" aspect without a previous topic.
+const USE_CONTEXT = /\b(?:apply|use|put|lag\w+|it|this|gel|cream|face|skin|eyes?)\b/
 const CONJUNCTION = /\b(?:and|aur|plus|also|n)\b|&|,/
 
 // Every mention of the product name in reply text links here (an in-app route in src/App.tsx, so the
@@ -64,6 +74,13 @@ export function createDialog(data = loadIntents()) {
   const cues = compileCues(data.cues)
   const rank = (text, state = {}) => rankIntents(text, utterances, synonyms, { cues, preferred: state.intent })
   const followups = (data.followups ?? []).map((f) => ({ ...f, re: new RegExp(f.pattern, 'i') }))
+  const aspects = (data.aspects ?? []).map((a) => ({ ...a, re: new RegExp(a.pattern, 'i') }))
+  const glossary = data.glossary ?? {}
+  const scopeTargets = (data.scope_targets ?? []).map((t) => ({ ...t, re: new RegExp(t.pattern, 'i') }))
+  // Glossary aliases as word patterns, longest first ("tyrosinase inhibitor" before "tyrosinase").
+  const terms = Object.entries(glossary)
+    .flatMap(([key, g]) => g.aliases.map((a) => ({ key, alias: normalize(a), re: new RegExp(`\\b${normalize(a).replace(/[-\s]+/g, '[-\\s]*')}(?:e?s)?\\b`, 'i') })))
+    .sort((a, b) => b.alias.length - a.alias.length)
 
   const toButton = (b) => (typeof b === 'string' ? { label: has(labels, b) ? labels[b] : b, value: b } : { label: b.label, value: b.value })
 
@@ -137,10 +154,18 @@ export function createDialog(data = loadIntents()) {
     button = String(button ?? '').slice(0, 100)
     const out = route(text, button, state)
     const id = out.state.intent
-    // Same topic again: a shorter variant instead of the identical block.
-    if (!META.has(id) && !out.state.slot && state.recent.includes(id) && intentOf(id)?.repeat)
-      out.messages = [{ text: fill(intents[id].repeat, out.state.slots ?? {}) }]
-    out.state.recent = [...state.recent.filter((x) => x !== id), id].filter((x) => !META.has(x)).slice(-RECENT_MAX)
+    // What exactly was asked: the term defined, the scope target, or the question aspect. A shorter "As
+    // mentioned" variant is only for the same intent and the same qualifier (a literal re-ask).
+    const qualifier = out.qualifier ?? (id === 'scope_other_area_or_person' ? scopeTarget(text).replace(/\W+/g, '_') : button ? '' : aspectOf(text)?.id ?? '')
+    delete out.qualifier
+    const key = qualifier ? `${id}:${qualifier}` : id
+    if (!META.has(id) && !out.state.slot && state.recent.includes(key)) {
+      const variant = id === 'term_definition' ? `As mentioned, in general terms: ${glossary[out.state.term]?.short ?? ''}` : intentOf(id)?.repeat
+      if (variant) out.messages = [{ text: fill(variant, out.state.slots ?? {}) }]
+    }
+    out.state.recent = [...state.recent.filter((x) => x !== key), key].filter((x) => !META.has(x.split(':')[0])).slice(-RECENT_MAX)
+    // The scope answer names what was asked about ("the lips", "children or teenagers").
+    out.messages = out.messages.map((m) => ({ ...m, text: m.text.replace(/\{target\}/g, scopeTarget(text)) }))
     // One post-processing step for every outgoing message: replies, repeat variants, clarifying questions,
     // fallbacks and slot prompts. Button labels are not touched.
     out.messages = out.messages.map((m) => ({ ...m, text: linkProductName(m.text) }))
@@ -178,7 +203,11 @@ export function createDialog(data = loadIntents()) {
       return reprompt(state)
     }
 
-    // 4-5. Comparisons, known gaps, greetings, thanks.
+    // 4. "What is tyrosinase?", "melanin?", "what is this now" (after a definition): a general definition.
+    const term = askedTerm(text, state)
+    if (term) return defineTerm(term, state)
+
+    // 5. Comparisons, scope, known gaps, out-of-scope, greetings, thanks.
     const rule = matchRule(text, rules)
     if (rule) return enter(rule, { text })
 
@@ -190,6 +219,15 @@ export function createDialog(data = loadIntents()) {
     const ranked = rank(text, state)
     const [best, second] = ranked
     const go = (id) => enter(id, { text, slotValues: state.slots })
+
+    // 6-. The aspect asked ("where", "what happens if") picks the specific answer when the message has no strong
+    // topic of its own or its topic is one the aspect applies to. "where" also needs a use or product context.
+    const aspect = aspectOf(text)
+    if (aspect?.route && intentOf(aspect.route)) {
+      const own = best && best.score >= STRONG_SCORE ? best.intent : null
+      const context = !aspect.needsContext || aspect.topics.includes(state.intent) || USE_CONTEXT.test(normalize(text))
+      if (own ? aspect.topics.includes(own) : context) return go(aspect.route)
+    }
 
     // 6a. A short, weak message is read against the previous topic ("how much?", "why?", "what about night?").
     if (state.intent && words(text) <= 5 && (!best || best.score < STRONG_SCORE)) {
@@ -223,13 +261,56 @@ export function createDialog(data = loadIntents()) {
 
   const words = (t) => (String(t).match(/[a-z0-9\u0900-\u097f]+/gi) ?? []).length
 
+  // A rule limited to certain previous topics ("after") may keep the same topic ("how long does it take" after
+  // delivery); an open rule only moves to a different topic.
   function followUp(text, prev) {
     const t = normalize(text)
     for (const f of followups) {
       if (f.after && !f.after.includes(prev)) continue
-      if (f.re.test(t) && f.intent !== prev && intentOf(f.intent)) return f.intent
+      if (f.re.test(t) && (f.after || f.intent !== prev) && intentOf(f.intent)) return f.intent
     }
     return null
+  }
+
+  function aspectOf(text) {
+    const t = normalize(text)
+    return t ? aspects.find((a) => a.re.test(t)) ?? null : null
+  }
+
+  function scopeTarget(text) {
+    const t = normalize(text)
+    const hit = t && scopeTargets.find((s) => s.re.test(t))
+    if (!hit) return 'other areas'
+    // "$1" in a label is the word that was asked about ("the hands", "the neck").
+    const m = t.match(hit.re)
+    return hit.label.replace('$1', m?.[1] ?? '')
+  }
+
+  // The glossary term a message asks to define, or null. A term counts when the message asks for a definition
+  // ("what is", "meaning", "define", "kya hai") and says nothing else, or is just a `bare` term ("tyrosinase?").
+  // "what is this (now)" right after a definition refers to that term.
+  function askedTerm(text, state) {
+    const t = normalize(text)
+    const hit = terms.find((x) => x.re.test(t))
+    const asks = DEFINE.test(t)
+    if (hit) {
+      const rest = tokenize(t.replace(hit.re, ' '), synonyms).filter((w) => !DEFINE_REST.has(w))
+      if (rest.length) return null
+      return asks || glossary[hit.key].bare ? hit.key : null
+    }
+    if (asks && has(glossary, state.term) && PRONOUN_DEFINE.test(shape(t))) return state.term
+    return null
+  }
+
+  function defineTerm(key, state) {
+    const g = glossary[key]
+    const template = intents.term_definition?.replies?.[0] ?? '**{term}**: {definition}'
+    return {
+      messages: [{ text: template.replace('{term}', g.label).replace('{definition}', g.text) }],
+      buttons: (g.buttons ?? ['main_menu']).map(toButton),
+      state: { intent: 'term_definition', term: key, slots: state.slots },
+      qualifier: key,
+    }
   }
 
   // Strong, separate evidence for two topics joined by "and" / "&" / ",".
@@ -261,9 +342,15 @@ export function createDialog(data = loadIntents()) {
   function cleanState(s) {
     const out = { intent: undefined, slot: undefined, slots: {}, recent: [] }
     if (!s || typeof s !== 'object') return out
-    if (Array.isArray(s.recent))
-      out.recent = [...new Set(s.recent.filter((x) => intentOf(x) && !META.has(x)))].slice(-RECENT_MAX)
+    // Recent entries are "intent" or "intent:qualifier" (an aspect, a glossary term or a scope target).
+    const okRecent = (x) => {
+      if (typeof x !== 'string' || x.length > 80) return false
+      const [id, q, extra] = x.split(':')
+      return extra === undefined && Boolean(intentOf(id)) && !META.has(id) && (q === undefined || /^[a-z0-9_]{1,40}$/.test(q))
+    }
+    if (Array.isArray(s.recent)) out.recent = [...new Set(s.recent.filter(okRecent))].slice(-RECENT_MAX)
     if (intentOf(s.intent)) out.intent = s.intent
+    if (has(glossary, s.term)) out.term = s.term
     if (has(slots, s.slot)) out.slot = s.slot
     if (s.slots && typeof s.slots === 'object')
       for (const [k, v] of Object.entries(s.slots))

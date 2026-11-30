@@ -105,7 +105,7 @@ const NOT_KEY = new Set([
   'long', 'day', 'time', 'make', 'bro', 'pl', 'plz', 'pls', 'yaar', 'just', 'actually', 'really', 'ok', 'okay', 'also', 'should',
   'would', 'could', 'any', 'all', 'some', 'there', 'now', 'again', 'exactly', 'happen', 'kar', 'karta', 'hota', 'hai', 'kitna', 'kitne',
   'kab', 'kaise', 'kahan', 'ho', 'rahi', 'raha', 'not', 'no', 'yes', 'one', 'more', 'know', 'want', 'go', 'put', 'give', 'ka', 'wa',
-  'mujhe', 'mera', 'mere', 'apply', 'why', 'where', 'when', 'who', 'which', 'whom', 'kaam', 'kya', 'kyu', 'kyon', 'properly', 'proper', 'correctly', 'correct', 'right', 'thi', 'dos', 'hw', 'mch', 'tyme', 'whaat', 'rae', 'thsi', 'baad', 'tak', 'abhi', 'meaning', 'mean', 'define',
+  'mujhe', 'mera', 'mere', 'apply', 'why', 'where', 'when', 'who', 'which', 'whom', 'kaam', 'kya', 'kyu', 'kyon', 'properly', 'proper', 'correctly', 'correct', 'right', 'baar', 'kaha', 'kahan', 'kidhar', 'kitni', 'guys', 'guy', 'after', 'before', 'details', 'detail', 'info', 'information', 'thi', 'dos', 'hw', 'mch', 'tyme', 'whaat', 'rae', 'thsi', 'baad', 'tak', 'abhi', 'meaning', 'mean', 'define',
 ])
 const RELATED = [
   ['price', 'cost', 'rs', 'rupee', 'inr', 'mrp', 'expensive', 'cheap', 'afford', '349', 'paise', 'rate'],
@@ -119,9 +119,10 @@ const RELATED = [
   ['safe', 'gentle', 'sensitive', 'irritate', 'harsh', 'dermatologically', 'side'],
   ['men', 'man', 'guy', 'male', 'women', 'woman', 'everyone', 'unisex', 'dry', 'oily', 'skin'],
   ['contact', 'email', 'phone', 'call', 'number', 'care', 'support', 'team', 'reach'],
-  ['company', 'manufactur', 'brand', 'rkeon', 'rls', 'keon', 'old', '1973', 'history', 'mission'],
+  ['company', 'own', 'manufactur', 'brand', 'rkeon', 'rls', 'keon', 'old', '1973', 'history', 'mission'],
   ['texture', 'feel', 'greasy', 'sticky', 'light', 'oily', 'absorb', 'heavy'],
   ['makeup', 'concealer', 'foundation', 'primer'],
+  ['darkness', 'dark', 'circle', 'panda'],
   ['size', 'gram', '15g', 'quantity', 'last', 'tube'],
   ['where', 'area', 'eyelid', 'lip', 'mouth', 'neck', 'face', 'elbow', 'inside', 'cut', 'daughter', 'child', 'kid'],
   ['vegan', 'paraben', 'cruelty', 'animal', 'vegn'],

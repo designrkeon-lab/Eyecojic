@@ -115,3 +115,102 @@ test('the returns reply is short and links to the full policy', () => {
   assert.notEqual(dialog.respond({ button: 'shipping' }).messages[0].text, dialog.respond({ button: 'delivery_returns' }).messages[0].text)
   assert.equal(say('product is damaged').state.intent, 'returns')
 })
+
+// Iteration 5: aspects, pronouns, repeat gating and the five live failures.
+const chat = (...turns) => {
+  let r = { state: {} }
+  for (const t of turns) r = say(t, r.state)
+  return r
+}
+
+test('live failure 1: "what happens if i apply that cream" explains what to expect and what to do if skin reacts', () => {
+  const r = chat('tell me about the gel', 'what happens if i apply that cream?')
+  assert.equal(r.state.intent, 'what_to_expect')
+  assert.match(all(r), /2 to 4 weeks/)
+  assert.match(all(r), /stop using it/)
+  assert.match(all(r), /\]\(\/contact\)/)
+  assert.doesNotMatch(all(r), /Dot a pea-sized/)
+})
+
+test('live failure 2: "where to apply that cream" says where, not "As mentioned"', () => {
+  const r = chat('how do i use it', 'where to apply that cream')
+  assert.equal(r.state.intent, 'where_to_apply')
+  assert.match(all(r), /under-eye area/)
+  assert.match(all(r), /inner corner to the outer corner/)
+  assert.doesNotMatch(all(r), /^As mentioned/)
+})
+
+test('live failure 3: "can i apply that cream to my mouth" gets the scope answer, no invented warning', () => {
+  const r = chat('how do i use it', 'where to apply that cream', 'can i apply that cream to my mouth?')
+  assert.equal(r.state.intent, 'scope_other_area_or_person')
+  assert.match(all(r), /made for the under-eye area/)
+  assert.match(all(r), /the mouth/)
+  assert.ok(r.buttons.some((b) => b.value === 'contact_us'))
+  assert.doesNotMatch(all(r), /pea-sized|As mentioned|harmful|dangerous|toxic/i)
+  assert.equal(r.handoff, undefined)
+})
+
+test('live failure 4: tyrosinase gets a general definition; "what is this now" refers to it', () => {
+  const a = chat('what is kojic acid', 'tyrosinase')
+  assert.equal(a.state.intent, 'term_definition')
+  assert.match(all(a), /general explanation/)
+  assert.match(all(a), /enzyme/)
+  assert.match(all(a), /melanin/)
+  assert.ok(a.buttons.length >= 2)
+  const b = say('what is this now', a.state)
+  assert.equal(b.state.intent, 'term_definition')
+  assert.match(all(b), /tyrosinase/i)
+  assert.doesNotMatch(all(b), /kojic acid \(2%\) helps fade/)
+  assert.equal(say('tyrosinase what is this now').state.intent, 'term_definition')
+})
+
+test('live failure 5: heavy typos still get the ingredients answer', () => {
+  const r = say('what rae the inf=gredients in thsi cream?')
+  assert.equal(r.state.intent, 'key_ingredients')
+  assert.match(all(r), /Kojic Acid/)
+})
+
+test('where, how and what happens are different answers on the same topic', () => {
+  const how = say('how do i apply it')
+  const where = say('where do i apply it')
+  const what = say('what happens if i apply it')
+  assert.deepEqual([how.state.intent, where.state.intent, what.state.intent], ['how_to_use', 'where_to_apply', 'what_to_expect'])
+  assert.equal(new Set([how, where, what].map((r) => r.messages[0].text)).size, 3)
+  // "where" about buying or the company is not the application area.
+  assert.equal(say('where can i buy it').state.intent, 'buy')
+  assert.notEqual(say('where are you located').state.intent, 'where_to_apply')
+})
+
+test('"As mentioned" only for the same intent and the same aspect', () => {
+  const a = say('how do i apply it')
+  const b = say('where do i apply it', a.state)
+  assert.doesNotMatch(all(b), /^As mentioned/)
+  const c = say('how do i apply it', b.state)
+  assert.match(all(c), /^As mentioned/)
+  // Two different scope targets are two different questions.
+  const lips = say('can i use it on my lips')
+  const neck = say('can i use it on my neck', lips.state)
+  assert.doesNotMatch(all(neck), /^As mentioned/)
+  assert.match(all(neck), /the neck/)
+  assert.match(all(say('can i use it on my lips', lips.state)), /^As mentioned/)
+})
+
+test('pronouns resolve against the current topic and never switch it', () => {
+  assert.equal(chat('how long is delivery', 'how long does it take').state.intent, 'shipping')
+  assert.equal(chat('when will i see results', 'how long does it take').state.intent, 'results_timeline')
+  assert.equal(chat('tell me about the gel', 'is it safe?').state.intent, 'suitability_sensitive_skin')
+  // "what is this now" without a previous definition is not a definition.
+  assert.notEqual(say('what is this now').state.intent, 'term_definition')
+})
+
+test('no utterance collapses to a single generic, domain or product word', () => {
+  const weak = new Set(['use', 'work', 'take', 'get', 'good', 'best', 'need', 'want', 'much', 'many', 'long', 'day', 'time', 'make', 'apply', 'dark', 'circl', 'circle', 'under', 'eye', 'undereye', 'eyecojic', 'cream', 'gel', 'product', 'tube'])
+  // Known single-word utterances from round 1, kept because cues and follow-ups steer them; a new one fails.
+  const allowed = new Set(['product:product', 'product:gel', 'how_it_works:work', 'how_to_use:use', 'how_to_use:apply', 'results_timeline:long', 'results_timeline:work', 'results_timeline:working', 'suitable_for:use', 'get_recommendations:product'])
+  for (const [id, intent] of Object.entries(intents))
+    for (const u of intent.utterances ?? []) {
+      const toks = u.toLowerCase().match(/[a-z0-9]+/g) ?? []
+      const content = toks.filter((t) => !/^(a|an|and|are|can|do|does|for|how|i|in|is|it|me|my|of|on|the|this|to|what|when|where|which|who|with|you|your|tell|about|please)$/.test(t))
+      if (content.length === 1 && weak.has(content[0].replace(/(ing|es|s)$/, ''))) assert.ok(allowed.has(`${id}:${content[0].replace(/(es|s)$/, '')}`) || allowed.has(`${id}:${content[0]}`), `${id}: "${u}" collapses to "${content[0]}"`)
+    }
+})

@@ -26,7 +26,9 @@
     "suitability_sensitive_skin": "Sensitive skin",
     "size_price": "Price",
     "quantity_and_duration": "Size and use",
-    "results_timeline": "Results"
+    "results_timeline": "Results",
+    "where_to_apply": "Where to apply",
+    "what_to_expect": "What to expect"
   },
 
   "synonyms": {
@@ -72,7 +74,7 @@
 
   "_cues": "Question-type cues: a regex over the lower-cased message that raises or lowers candidate intents in keyword scoring. Safety rules run before these and are not affected.",
   "cues": [
-    { "pattern": "\\bhow\\s+(?:do|to|should|can|shall|would)?\\s*(?:i|we|you)?\\s*(?:use|apply|put|wear|lagau|lagaye)\\b|\\b(?:steps?|method|way|tarika|instructions?|directions?)\\b.*\\b(?:use|apply|lagan\\w*|put)\\b|\\bapplication\\b|\\b(?:tap|rub|massage)\\b|\\bhow\\s+much\\s+should\\s+i\\s+(?:use|apply)\\b|\\bwhen\\s+(?:should|do)\\s+i\\s+(?:use|apply)\\b|\\bput\\s+(?:it|this|the\\s+gel)\\s+on\\b|\\b(?:right|correct|proper)\\s+way\\b|\\btarika\\b", "boost": { "how_to_use": 2.5 } },
+    { "pattern": "\\bhow\\s+(?:do|to|2|should|can|shall|would)?\\s*(?:i|we|you)?\\s*(?:use|apply|put|wear|lagau|lagaye)\\b|\\b(?:steps?|method|way|tarika|instructions?|directions?)\\b.*\\b(?:use|apply|lagan\\w*|put)\\b|\\bapplication\\b|\\b(?:tap|rub|massage)\\b|\\bhow\\s+much\\s+should\\s+i\\s+(?:use|apply)\\b|\\bwhen\\s+(?:should|do)\\s+i\\s+(?:use|apply)\\b|\\bput\\s+(?:it|this|the\\s+gel)\\s+on\\b|\\b(?:right|correct|proper)\\s+way\\b|\\btarika\\b", "boost": { "how_to_use": 2.5 } },
     { "pattern": "\\b(?:make\\s*up|concealer|foundation|primer)\\b", "boost": { "use_under_makeup": 2, "texture_feel": -2 } },
     { "pattern": "\\b(?:which|what)\\s+(?:company|brand|firm)\\b|\\bwho\\s+(?:makes|made|manufactures?|owns|produces|is behind)\\b|\\bbelongs?\\s+to\\b|\\bparent\\s+company\\b|\\bkis\\s+company\\b|\\bmade\\s+by\\b|\\bmanufactur\\w*", "boost": { "brand_about": 4, "about_us": -2, "heritage": -1 } },
     { "pattern": "\\bhow\\s+long\\b.*\\b(?:last|lasts|finish|run out|stay)\\b|\\b(?:last|lasts)\\b.*\\b(?:month|week|day)s?\\b|\\bhow\\s+much\\s+(?:quantity|product|gel)\\b|\\b(?:grams?|ml|net weight|quantity)\\b|\\bsize\\b", "boost": { "quantity_and_duration": 3.5, "results_timeline": -3, "size_price": -1 } },
@@ -95,9 +97,127 @@
     { "pattern": "\\b(?:reach|contact|get\\s+in\\s+touch\\s+with|connect\\s+with)\\s+(?:your|the|ur)\\s+(?:team|company|support)\\b", "boost": { "contact_us": 2, "contact_details": -1 } },
     { "pattern": "\\bright\\s+(?:\\w+\\s+)?for\\s+me\\b", "boost": { "get_recommendations": 2.5 } },
     { "pattern": "\\b\\d{2}\\s*(?:years?|yrs?)\\s*old\\b|\\bmy\\s+age\\b|\\bage\\s+(?:limit|group|range)\\b", "boost": { "suitable_for": 3, "heritage": -2 } },
+    { "pattern": "\\b(?:damaged|broken|leak\\w*|defective|cracked|torn|crushed|wrong\\s+(?:item|product))\\b", "boost": { "returns": 3 } },
     { "pattern": "\\bcod\\b|cash\\s+on\\s+delivery", "boost": { "shipping": 3, "buy": -2 } },
     { "pattern": "\\b(?:when|how\\s+(?:long|fast|soon)|kab)\\b.*\\b(?:dispatch\\w*|ship\\w*|deliver\\w*|arriv\\w*|aayega|ayega)\\b", "boost": { "shipping": 1.5, "buy": -1 } },
     { "pattern": "\\b(?:right|best|perfect)\\s+(?:routine|product|one)\\s+for\\s+me\\b|\\bpersonali[sz]ed\\b|\\bsuits?\\s+(?:my|me)\\b|\\baccording\\s+to\\s+my\\b|\\bbased\\s+on\\s+my\\b", "boost": { "get_recommendations": 2.5 } }
+  ],
+
+  "_aspects": "Question aspects: what about a topic is asked. Checked after safety, glossary and rules. When an aspect matches and the message has no strong topic of its own, or its topic is one of `topics`, the aspect's own answer (`route`) is given instead of the topic's general answer. The aspect is also part of the repeat check: \"As mentioned\" is only for the same intent and the same aspect.",
+  "aspects": [
+    {
+      "id": "what_happens",
+      "pattern": "\\bwhat\\s+(?:will\\s+|would\\s+|could\\s+)?happens?\\b|\\bwhat\\s+(?:should|can|do|will)\\s+i\\s+expect\\b|\\bwhat\\s+to\\s+expect\\b|\\bexpectations?\\b|\\bwhat\\s+(?:will|would|does|can)\\s+it\\s+do\\s+(?:to|for)\\s+(?:my\\s+)?(?:skin|face|eyes?|under\\s*eyes?)\\b|\\bkya\\s+hoga\\b|\\bbaad\\s+kya\\b",
+      "route": "what_to_expect",
+      "topics": ["product", "how_to_use", "how_often", "morning_or_night", "results_timeline", "how_it_works", "which_product", "texture_feel", "where_to_apply", "what_to_expect", "key_ingredients", "kojic_acid", "vitamin_e"]
+    },
+    {
+      "id": "where",
+      "pattern": "^(?!.*\\b(?:buy|order|purchase|available|availability|shop|store|ship\\w*|deliver\\w*|located|location|office|based|from|made|manufactur\\w*|contact|find\\s+you|reach)\\b).*(?:\\bwhere\\b|\\bwhich\\s+(?:part|area|spot|place|side)\\b|\\bkaha+n?\\b|\\bkidhar\\b|\\b(?:upper|lower)\\s+(?:eye\\s*)?lids?\\b)",
+      "route": "where_to_apply",
+      "needsContext": true,
+      "topics": ["product", "how_to_use", "how_often", "morning_or_night", "quantity_and_duration", "where_to_apply", "which_product", "use_under_makeup"]
+    }
+  ],
+
+  "_glossary": "General definitions of words Minerva's own replies use. `text` defines the term in neutral, general words and then says only what our sources state about the product. `bare` means the word alone (\"tyrosinase?\") asks for the definition. Terms with their own product intent (kojic acid, Vitamin E) are not here.",
+  "glossary": {
+    "tyrosinase": {
+      "label": "Tyrosinase",
+      "aliases": ["tyrosinase", "tyrosinase inhibitor", "tyrosinase inhibitory", "tyrosinase-inhibitory"],
+      "bare": true,
+      "text": "an enzyme in the skin that helps make melanin, the pigment that gives skin its colour. Our product page says the Kojic Acid in the gel works through tyrosinase-inhibitory activity: it slows this enzyme, which helps restrain melanin formation.",
+      "short": "tyrosinase is the skin enzyme that helps make melanin; Kojic Acid slows it.",
+      "source": "general definition; src/pages/ProductPage.tsx:118 (tyrosinase-inhibitory activity)",
+      "buttons": ["kojic_acid", "how_it_works", "main_menu"]
+    },
+    "melanin": {
+      "label": "Melanin",
+      "aliases": ["melanin"],
+      "bare": true,
+      "text": "the natural pigment that gives skin, hair and eyes their colour. Where more melanin builds up, the skin looks darker. Our product page says Kojic Acid helps restrain melanin formation.",
+      "short": "melanin is the natural pigment that gives skin its colour.",
+      "source": "general definition; src/pages/ProductPage.tsx:118 (restrain melanin formation)",
+      "buttons": ["kojic_acid", "how_it_works", "main_menu"]
+    },
+    "pigmentation": {
+      "label": "Pigmentation",
+      "aliases": ["pigmentation", "hyperpigmentation", "hyper pigmentation", "pigment"],
+      "bare": true,
+      "text": "the colour that melanin gives the skin. Hyperpigmentation means patches that look darker than the skin around them because of extra melanin. Our product page says Kojic Acid helps suppress hyperpigmentation.",
+      "short": "pigmentation is skin colour from melanin; hyperpigmentation is darker patches from extra melanin.",
+      "source": "general definition; src/pages/ProductPage.tsx:118 (suppress hyperpigmentation)",
+      "buttons": ["how_it_works", "kojic_acid", "main_menu"]
+    },
+    "antioxidant": {
+      "label": "Antioxidant",
+      "aliases": ["antioxidant", "antioxidants", "free radical", "free radicals"],
+      "text": "a substance that helps protect cells from damage by unstable molecules called free radicals. In the gel, Vitamin E is the antioxidant.",
+      "short": "an antioxidant helps protect cells from free-radical damage; in the gel that is Vitamin E.",
+      "source": "general definition; src/pages/ProductPage.tsx:125 (Vitamin E, antioxidant protection)",
+      "buttons": ["vitamin_e", "key_ingredients", "main_menu"]
+    },
+    "paraben": {
+      "label": "Parabens",
+      "aliases": ["paraben", "parabens", "paraben free", "paraben-free"],
+      "text": "a group of preservatives used in many cosmetics to stop microbes from growing. Our FAQ says the gel is paraben-free.",
+      "short": "parabens are preservatives used in many cosmetics; the gel is paraben-free.",
+      "source": "general definition; src/sections/FAQ.tsx:19 (paraben-free)",
+      "buttons": ["formula_claims", "key_ingredients", "main_menu"]
+    },
+    "vegan": {
+      "label": "Vegan",
+      "aliases": ["vegan"],
+      "text": "in cosmetics, a product that contains no ingredients that come from animals. Our FAQ describes the gel as vegan.",
+      "short": "vegan means no ingredients from animals; the gel is described as vegan.",
+      "source": "general definition; src/sections/FAQ.tsx:19 (vegan)",
+      "buttons": ["formula_claims", "key_ingredients", "main_menu"]
+    },
+    "cruelty_free": {
+      "label": "Cruelty-free",
+      "aliases": ["cruelty free", "cruelty-free", "cruelty"],
+      "text": "a product whose ingredients and final formula were not tested on animals. Our FAQ describes the gel as cruelty-free.",
+      "short": "cruelty-free means not tested on animals; the gel is described as cruelty-free.",
+      "source": "general definition; src/sections/FAQ.tsx:19 (cruelty-free)",
+      "buttons": ["formula_claims", "key_ingredients", "main_menu"]
+    },
+    "dermatologically_tested": {
+      "label": "Dermatologically tested",
+      "aliases": ["dermatologically tested", "dermatologically", "derma tested"],
+      "text": "the product was tested on skin under the supervision of skin specialists, to check how skin tolerates it. Our FAQ says the gel is dermatologically tested.",
+      "short": "dermatologically tested means tested on skin under specialist supervision.",
+      "source": "general definition; src/sections/FAQ.tsx:19 (dermatologically tested)",
+      "buttons": ["suitability_sensitive_skin", "formula_claims", "main_menu"]
+    },
+    "spf": {
+      "label": "SPF",
+      "aliases": ["spf", "sun protection factor"],
+      "text": "short for sun protection factor, a number that shows how well a product protects skin from the sun's UVB rays. Our site does not say that the gel contains SPF.",
+      "short": "SPF is sun protection factor; our site does not say the gel has SPF.",
+      "source": "general definition; no product claim (not stated in src/)",
+      "buttons": ["key_ingredients", "contact_us", "main_menu"]
+    },
+    "brightening_agent": {
+      "label": "Skin-brightening agent",
+      "aliases": ["brightening agent", "skin brightening agent", "skin-brightening agent", "brightening"],
+      "text": "an ingredient that helps skin look lighter and more even by reducing the look of dark patches. Our product page describes Kojic Acid as a skin-brightening agent.",
+      "short": "a skin-brightening agent helps skin look lighter and more even; Kojic Acid is one.",
+      "source": "general definition; src/pages/ProductPage.tsx:118 (skin-brightening agent)",
+      "buttons": ["kojic_acid", "how_it_works", "main_menu"]
+    }
+  },
+
+  "_scope_targets": "Labels for the scope answer's {target}: the first pattern that matches the message names what was asked about.",
+  "scope_targets": [
+    { "pattern": "\\blips?\\b", "label": "the lips" },
+    { "pattern": "\\bmouth\\b", "label": "the mouth" },
+    { "pattern": "\\b(?:in|into|inside)\\s+(?:my\\s+|the\\s+|your\\s+)?eyes?\\b", "label": "inside the eye" },
+    { "pattern": "\\beye\\s*lids?\\b|\\blids?\\b", "label": "the eyelids" },
+    { "pattern": "\\bface\\b|\\bforehead\\b|\\bcheeks?\\b|\\bnose\\b|\\bchin\\b", "label": "the rest of the face" },
+    { "pattern": "\\b(?:broken|open|cut|damaged)\\s+skin\\b|\\bcuts?\\b|\\bwounds?\\b|\\bscars?\\b", "label": "broken or cut skin" },
+    { "pattern": "\\bchild\\w*|\\bkids?\\b|\\bbab(?:y|ies)\\b|\\btoddlers?\\b|\\bteen\\w*|\\bminors?\\b|\\bdaughter\\b|\\bson\\b|\\byears?\\s+old\\b|\\byrs?\\s+old\\b|\\bunder\\s+1[0-8]\\b|\\bbelow\\s+1[0-8]\\b", "label": "children or teenagers" },
+    { "pattern": "\\b(neck|hands?|arms?|elbows?|knees?|underarms?|under arms?|armpits?|legs?|feet|chest|back|body)\\b", "label": "the $1" },
+    { "pattern": ".", "label": "other parts of the body" }
   ],
 
   "rules": [
@@ -137,6 +257,19 @@
       "all": ["\\b(better than|versus|vs\\.?|compare|compared|comparison|alternative to|garnier|olay|loreal|l'oreal|neutrogena|nivea|clinique|ordinary|minimalist|dot ?& ?key|mamaearth|plum|lakme|himalaya|biotique|ponds|pond's)\\b"]
     },
     {
+      "intent": "scope_other_area_or_person",
+      "all": [
+        "\\b(lips?|mouth|eye ?lids?|lids?|(in|into|inside) (my |the |your )?eyes?|(on|to|all over|over) (my |the |your )?(whole |full |entire )?face|(whole|full|entire) face|forehead|cheeks?|nose|chin|neck|hands?|arms?|elbows?|knees?|under ?arms?|armpits?|body|legs?|feet|chest|(broken|open|cut|damaged) skin|cuts?|wounds?|child\\w*|kids?|bab(y|ies)|toddlers?|teen\\w*|minors?|daughter|son|([1-9]|1[0-7]) ?(years?|yrs?) old|(under|below) (the age of )?1[0-8])\\b",
+        "\\b(use|used|apply|applied|put|lagan?\\w*|lagau|lagaye|go|ok|okay|fine|safe|suitable|allowed|for)\\b"
+      ],
+      "none": ["\\b(lotion|wash|shampoo|soap|balm|lipstick|gloss|scrub)\\b", "\\bwhere\\b|\\bwhich\\b|\\b(upper|lower|under)\\b.*\\bor\\b|\\bor\\b.*\\b(upper|lower|under)\\b"]
+    },
+    {
+      "intent": "fallback",
+      "all": ["\\bspf\\b|\\bsun protection\\b|\\buv\\b"],
+      "none": ["^\\W*(what|what's|whats)\\b.*\\b(is|are|means?)\\b|\\bmeaning\\b|\\bdefine\\b|\\bkya (hai|hota)\\b"]
+    },
+    {
       "intent": "fallback",
       "all": ["\\b(shelf life|expir\\w*|storage|store it|stor(ed|ing)|how (do i |to |should i )?store|fridge|refrigerat\\w*|batch|inci|full ingredient\\w*|all ingredients|full list|allergen\\w*|patch test\\w*|child\\w*|kids?|clinical\\w*|stud(y|ies)|discount\\w*|coupon\\w*|promo\\w*|offers?|loyalty|international\\w*|outside india|abroad|overseas|retinol|hyaluronic|niacinamide|caffeine|peptide\\w*|other products?|minimum order|puff\\w*|eye bags|bags under|lips?|dubai|uae|usa|uk|canada|australia|singapore|nepal|bangladesh|sri lanka|other countr\\w*|teen\\w*|minors?|([1-9]|1[0-7]) ?(years?|yrs?) old|(under|below) (the age of )?1[0-8])\\b"]
     },
@@ -172,6 +305,8 @@
     { "pattern": "^\\W*(?:and\\s+|but\\s+|ok\\s+)?(?:how\\s+much|kitna|kitni|quantity)\\b", "after": ["how_to_use", "how_often", "morning_or_night", "use_under_makeup", "texture_feel"], "intent": "quantity_and_duration" },
     { "pattern": "\\bhow\\s+much\\b|\\bkitn[ae]\\b|\\bcost\\b", "intent": "size_price" },
     { "pattern": "^\\W*(?:and\\s+|but\\s+|ok\\s+)?(?:why|kyu|kyon|how\\s+come)\\b", "after": ["results_timeline", "how_often", "how_to_use", "morning_or_night", "kojic_acid", "vitamin_e", "key_ingredients", "product", "which_product", "texture_feel"], "intent": "how_it_works" },
+    { "pattern": "\\bhow\\s+(?:long|many\\s+days)\\b|\\bkitne\\s+din\\b|\\bkab\\s+tak\\b", "after": ["shipping", "delivery_returns", "buy"], "intent": "shipping" },
+    { "pattern": "\\bhow\\s+(?:long|soon|many\\s+(?:days|weeks))\\b|\\bkitne\\s+din\\b|\\bkab\\s+tak\\b", "after": ["results_timeline", "what_to_expect", "how_it_works", "how_often", "how_to_use", "product", "which_product"], "intent": "results_timeline" },
     { "pattern": "\\bsafe\\b|\\bgentle\\b", "intent": "suitability_sensitive_skin" },
     { "pattern": "\\b(?:night|morning|evening|raat|subah)\\b", "intent": "morning_or_night" },
     { "pattern": "\\b(?:men|guys|women|everyone)\\b", "intent": "suitable_for" },
@@ -337,6 +472,30 @@
       ],
       "buttons": ["how_often", "use_under_makeup", "buy"],
       "utterances": ["how to use", "use", "apply", "application", "directions", "instructions", "routine", "pea sized", "tap", "rub", "massage", "steps"]
+    },
+
+    "where_to_apply": {
+      "parent": "how_to_use",
+      "repeat": "As mentioned, around the under-eye area only, tapped from the inner corner to the outer corner.",
+      "short": "Where: around the under-eye area, from the inner corner to the outer corner.",
+      "source": "src/sections/FAQ.tsx:11 (under-eye area, inner to outer corner); src/sections/Ritual.tsx:8,13 (tap around the under-eye area; ring or index finger)",
+      "replies": [
+        "Apply it around the under-eye area:\n• **Where:** the skin under your eyes, from the inner corner to the outer corner\n• **How:** dot a pea-sized amount onto your ring finger and gently tap it in\n• **Other areas:** our site only describes use around the under-eye area, so ask our team before using it anywhere else"
+      ],
+      "buttons": ["how_often", "how_to_use", "buy"],
+      "utterances": []
+    },
+
+    "what_to_expect": {
+      "parent": "results_timeline",
+      "repeat": "As mentioned, it feels light and cooling, dark circles usually look lighter within 2 to 4 weeks of daily use, and if your skin reacts, stop using it.",
+      "short": "What to expect: a light, cooling feel, and lighter-looking dark circles within 2 to 4 weeks of daily use. If your skin reacts, stop using it.",
+      "source": "src/sections/FAQ.tsx:7,15,23 (light, cooling, absorbs quickly, 2 to 4 weeks, results vary); server/data/intents.json reaction_handoff (stop using, rinse, see a doctor)",
+      "replies": [
+        "Here is what to expect when you use it:\n• **When you apply it:** a light, cooling gel that absorbs quickly with no sticky residue\n• **Over time:** with daily use, morning and evening, most customers see dark circles look lighter within 2 to 4 weeks; results vary\n• **If your skin reacts:** stop using it, rinse the area with water and see a doctor if it continues. Our team would like to know, through the [contact page](/contact)"
+      ],
+      "buttons": ["results_timeline", "how_to_use", "buy"],
+      "utterances": ["what to expect", "expect", "expectations"]
     },
 
     "how_often": {
@@ -534,6 +693,21 @@
         "I can only speak about Eyecojic Under Eye Gel, so I am not able to compare it with other products. I am happy to explain what is in it and how to use it."
       ],
       "buttons": ["key_ingredients", "how_to_use", "main_menu"]
+    },
+
+    "term_definition": {
+      "source": "general definitions in `glossary`; each entry cites what our sources say about the product",
+      "replies": ["**{term}** (a general explanation): {definition}"],
+      "buttons": ["main_menu"]
+    },
+
+    "scope_other_area_or_person": {
+      "repeat": "As mentioned, the gel is made for the under-eye area, and our team can answer questions about using it on {target}.",
+      "source": "src/sections/FAQ.tsx:11 and src/sections/Ritual.tsx:8 (use around the under-eye area). Nothing in src/ covers other areas or children: see server/eval/NEEDS_CLIENT_FACTS.md",
+      "replies": [
+        "Eyecojic Under Eye Gel is made for the under-eye area: our site describes tapping it around the under-eye area, from the inner to the outer corner. It does not cover use on {target}, so I cannot advise on that. Our team can answer: tap Contact Us."
+      ],
+      "buttons": ["contact_us", "where_to_apply", "main_menu"]
     },
 
     "clarify": {
