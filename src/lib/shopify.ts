@@ -92,7 +92,7 @@ export async function cartGet(cartId:string): Promise<ShopifyCart|null> {
 }
 
 export async function getProductByHandle(handle:string) {
-  type R = { product: { variants:{ nodes:{ id:string; title:string; availableForSale:boolean; price:{amount:string}; compareAtPrice:{amount:string}|null }[] } } | null }
+  type R = { product: { variants:{ nodes:{ id:string; title:string; availableForSale:boolean; price:{amount:string}; compareAtPrice:{amount:string}|null }[] }; images:{ nodes:{ url:string; altText:string|null }[] } } | null }
   const d = await shopifyFetch<R>(`
     query($handle:String!){
       product(handle:$handle){
@@ -100,6 +100,9 @@ export async function getProductByHandle(handle:string) {
           id title availableForSale
           price{amount currencyCode}
           compareAtPrice{amount currencyCode}
+        }}
+        images(first:20){nodes{
+          url altText
         }}
       }
     }
