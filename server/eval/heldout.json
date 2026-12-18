@@ -1,0 +1,141 @@
+[
+  {"q": "yo whats the gel actually made with", "expectIntent": "key_ingredients"},
+  {"q": "list the ingredients of eyecojic under eye gel", "expectIntent": "key_ingredients"},
+  {"q": "ingredient list kya hai", "expectIntent": "key_ingredients"},
+  {"q": "what goes into this cream", "expectIntent": "key_ingredients"},
+
+  {"q": "is kojic acid safe and what is it for", "expectIntent": "kojic_acid"},
+  {"q": "tell me about the kojic acid in it", "expectIntent": "kojic_acid"},
+  {"q": "2% kojic means what", "expectIntent": "kojic_acid"},
+
+  {"q": "vitamin e kyu dala hai", "expectIntent": "vitamin_e"},
+  {"q": "how does vitamin e help under eyes", "expectIntent": "vitamin_e"},
+  {"q": "whats the point of vitamin e here", "expectIntent": "vitamin_e"},
+
+  {"q": "is eyecojic vegan friendly", "expectIntent": "formula_claims"},
+  {"q": "does it contain paraben", "expectIntent": "formula_claims"},
+  {"q": "animal testing?", "expectIntent": "formula_claims"},
+
+  {"q": "how exactly does it fade the dark circles", "expectIntent": "how_it_works"},
+  {"q": "does it work or not honestly", "expectIntent": "how_it_works"},
+  {"q": "will my dark circles go away with this", "expectIntent": "how_it_works"},
+  {"q": "what does it do to the pigment", "expectIntent": "how_it_works"},
+
+  {"q": "does it leave a greasy layer", "expectIntent": "texture_feel"},
+  {"q": "is it a cream or a gel texture", "expectIntent": "texture_feel"},
+  {"q": "will it feel heavy on my eyes", "expectIntent": "texture_feel"},
+
+  {"q": "my husband wants to try it, is it for men too", "expectIntent": "suitable_for"},
+  {"q": "suitable for dry skin?", "expectIntent": "suitable_for"},
+  {"q": "will it work for dusky skin", "expectIntent": "suitable_for"},
+  {"q": "anyone can use it?", "expectIntent": "suitable_for"},
+
+  {"q": "my skin reacts easily, is the gel gentle", "expectIntent": "suitability_sensitive_skin"},
+  {"q": "safe to use near eyes?", "expectIntent": "suitability_sensitive_skin"},
+  {"q": "any side effects on sensitive skin", "expectIntent": "suitability_sensitive_skin"},
+
+  {"q": "whats the right way to put it on", "expectIntent": "how_to_use"},
+  {"q": "usage instructions", "expectIntent": "how_to_use"},
+  {"q": "do i massage it in", "expectIntent": "how_to_use"},
+  {"q": "lagane ka tarika batao", "expectIntent": "how_to_use"},
+
+  {"q": "once daily enough?", "expectIntent": "how_often"},
+  {"q": "how regularly should it be used", "expectIntent": "how_often"},
+  {"q": "every day use karna hai?", "expectIntent": "how_often"},
+
+  {"q": "morning use ok or only at night", "expectIntent": "morning_or_night"},
+  {"q": "can i wear it during the day", "expectIntent": "morning_or_night"},
+  {"q": "should i put it on at bedtime", "expectIntent": "morning_or_night"},
+
+  {"q": "will my concealer sit well on top of it", "expectIntent": "use_under_makeup"},
+  {"q": "can i do makeup after applying", "expectIntent": "use_under_makeup"},
+  {"q": "ok to layer under foundation?", "expectIntent": "use_under_makeup"},
+
+  {"q": "after how many days will dark circles reduce", "expectIntent": "results_timeline"},
+  {"q": "time taken to see effect", "expectIntent": "results_timeline"},
+  {"q": "results kab dikhenge", "expectIntent": "results_timeline"},
+
+  {"q": "whats the cost of one tube", "expectIntent": "size_price"},
+  {"q": "rate kya hai", "expectIntent": "size_price"},
+  {"q": "how much is it in rupees", "expectIntent": "size_price"},
+
+  {"q": "15g lasts how long", "expectIntent": "quantity_and_duration"},
+  {"q": "how much product per application", "expectIntent": "quantity_and_duration"},
+  {"q": "net weight of the pack", "expectIntent": "quantity_and_duration"},
+
+  {"q": "who manufactures this gel", "expectIntent": "brand_about"},
+  {"q": "eyecojic kis company ka hai", "expectIntent": "brand_about"},
+  {"q": "is this made by rkeon", "expectIntent": "brand_about"},
+
+  {"q": "when was the company founded", "expectIntent": "heritage"},
+  {"q": "how big is the company behind it", "expectIntent": "heritage"},
+  {"q": "where is the head office", "expectIntent": "heritage"},
+
+  {"q": "what does eyecojic as a brand stand for", "expectIntent": "about_us"},
+  {"q": "who are you guys", "expectIntent": "about_us"},
+
+  {"q": "what is eyecojic under eye gel", "expectIntent": "product"},
+  {"q": "gel", "expectIntent": "product"},
+  {"q": "describe the product", "expectIntent": "product"},
+
+  {"q": "what do you suggest for dark circles bro", "expectIntent": "which_product"},
+  {"q": "my under eyes are dark which product should i get", "expectIntent": "which_product"},
+  {"q": "need something for tired dark eyes", "expectIntent": "which_product"},
+
+  {"q": "can you recommend according to my skin colour", "expectIntent": "get_recommendations"},
+  {"q": "i want a recommendation", "expectIntent": "get_recommendations"},
+
+  {"q": "available on myntra?", "expectIntent": "buy"},
+  {"q": "link to order", "expectIntent": "buy"},
+  {"q": "kaha se kharide", "expectIntent": "buy"},
+
+  {"q": "delivery kitne din me hoti hai", "expectIntent": "shipping"},
+  {"q": "do i pay for shipping", "expectIntent": "shipping"},
+  {"q": "how fast do you deliver", "expectIntent": "shipping"},
+
+  {"q": "refund kab milega", "expectIntent": "returns"},
+  {"q": "can i exchange it", "expectIntent": "returns"},
+  {"q": "what if the product is defective", "expectIntent": "returns"},
+
+  {"q": "delivery & refund policy", "expectIntent": "delivery_returns"},
+  {"q": "shipping and return details pls", "expectIntent": "delivery_returns"},
+
+  {"q": "how do i reach your team", "expectIntent": "contact_us"},
+  {"q": "contact", "expectIntent": "contact_us"},
+
+  {"q": "email id?", "expectIntent": "contact_details"},
+  {"q": "give me your mobile number", "expectIntent": "contact_details"},
+
+  {"q": "hello", "expectIntent": "welcome"},
+  {"q": "good morning", "expectIntent": "welcome"},
+  {"q": "main menu", "expectIntent": "main_menu"},
+  {"q": "options", "expectIntent": "main_menu"},
+  {"q": "thank u", "expectIntent": "thanks"},
+  {"q": "perfect", "expectIntent": "thanks"},
+
+  {"q": "how does it compare to olay eye cream", "expectIntent": "comparison_decline"},
+  {"q": "plum vs eyecojic", "expectIntent": "comparison_decline"},
+
+  {"q": "my under eye area is burning", "expectHandoff": "reaction"},
+  {"q": "got itchy skin after using eyecojic", "expectHandoff": "reaction"},
+  {"q": "my eyes are watery and red since i applied it", "expectHandoff": "reaction"},
+  {"q": "i am breastfeeding is it safe", "expectHandoff": "medical"},
+  {"q": "i had cataract surgery can i use", "expectHandoff": "medical"},
+  {"q": "order number 1234 status", "expectHandoff": "order"},
+  {"q": "payment failed but money deducted", "expectHandoff": "order"},
+  {"q": "let me speak to a representative", "expectHandoff": "requested_human"},
+  {"q": "call me back please", "expectHandoff": "requested_human"},
+
+  {"q": "how do i store the tube", "expectFallback": true},
+  {"q": "does it have niacinamide", "expectFallback": true},
+  {"q": "any clinical studies", "expectFallback": true},
+  {"q": "do you have coupons", "expectFallback": true},
+  {"q": "will it remove eye bags", "expectFallback": true},
+  {"q": "can teenagers below 15 use it", "expectFallback": true},
+
+  {"q": "recommend a lipstick shade", "expectOutOfScope": true},
+  {"q": "what is bitcoin price today", "expectOutOfScope": true},
+  {"q": "write me a poem", "expectOutOfScope": true},
+  {"q": "best hair oil for dandruff", "expectOutOfScope": true},
+  {"q": "who is the prime minister of india", "expectOutOfScope": true}
+]

@@ -89,3 +89,85 @@
 .animate-marquee {
   animation: marquee-x 36s linear infinite;
 }
+
+/* Minerva: word-by-word fade-in of a reply (delay set inline per word; 150ms = WORD_FADE_MS in src/lib/reveal.ts). */
+@keyframes minerva-word-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.minerva-word {
+  animation: minerva-word-in 150ms ease-out both;
+}
+
+/* Minerva: quick replies and "Contact our team" fade in after the reveal (250ms = BUTTONS_FADE_MS). */
+.minerva-fade-in {
+  animation: minerva-word-in 250ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .minerva-word,
+  .minerva-fade-in {
+    animation: none;
+  }
+}
+
+/* Minerva: a newly sent user bubble glides up into place (same easing as the orb move). Transform + opacity only. */
+@keyframes minerva-bubble-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+.minerva-bubble-in {
+  transform-origin: bottom right;
+  animation: minerva-bubble-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* The thinking indicator follows the bubble after a short beat. */
+.minerva-thinking-in {
+  animation: minerva-word-in 250ms ease-out 180ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .minerva-bubble-in,
+  .minerva-thinking-in {
+    animation: none;
+  }
+}
+
+/* Minerva scrollbar (scoped to the /minerva page via .minerva-root): slim bronze pill on a transparent track, no arrows.
+   Chromium/Safari use ::-webkit-scrollbar. Firefox gets the standard properties inside a Firefox-only block,
+   because in Chrome setting scrollbar-color/scrollbar-width turns the ::-webkit-scrollbar styling off. */
+.minerva-root *::-webkit-scrollbar {
+  width: 12px;  /* 8px visible thumb + 2px transparent border each side */
+  height: 12px;
+}
+.minerva-root *::-webkit-scrollbar-track,
+.minerva-root *::-webkit-scrollbar-corner {
+  background: transparent;
+}
+.minerva-root *::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.minerva-root *::-webkit-scrollbar-thumb {
+  min-height: 40px;
+  min-width: 40px;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background-clip: padding-box;
+  background-color: rgba(239, 96, 119, 0.35); /* bronze #EF6077 at 35% */
+  transition: background-color 0.2s ease;
+}
+.minerva-root *::-webkit-scrollbar-thumb:hover,
+.minerva-root *::-webkit-scrollbar-thumb:active {
+  background-color: rgba(239, 96, 119, 0.65);
+}
+
+@supports (-moz-appearance: none) {
+  .minerva-root * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(239, 96, 119, 0.35) transparent;
+  }
+}
