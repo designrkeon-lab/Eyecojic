@@ -46,16 +46,6 @@ export default function AboutPage() {
             </div>
           </div>
         </div>
-        <div className="about-reveal mb-14 grid grid-cols-1 items-center gap-10 border-t border-umber/10 pt-14 md:grid-cols-2 md:gap-16">
-          <div>
-            <h1 className="font-serif text-4xl font-bold leading-tight text-umber md:text-5xl lg:text-6xl">Welcome To The World<br /><span className="text-[#C40F4A]">Of Eyecojic.</span></h1>
-            <p className="mt-6 max-w-md text-base font-light leading-relaxed text-umber/70">Eyecojic under eye care from the house of R&apos;Keon Life Sciences, bringing nature&apos;s purest solutions to your daily eye care routine.</p>
-            <Link href="/products" className="mt-8 inline-flex items-center gap-3 bg-bronze px-8 py-3.5 text-sm font-semibold uppercase tracking-widest text-white hover:bg-umber">Explore Products</Link>
-          </div>
-          <div className="overflow-hidden rounded-2xl border border-umber/10 bg-white">
-            <Image src="/images/about.png" alt="Eyecojic Under Eye Gel" width={600} height={400} className="h-64 w-full object-contain p-8 md:h-96" />
-          </div>
-        </div>
       </div>
     </section>
   )

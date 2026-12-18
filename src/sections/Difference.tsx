@@ -3,10 +3,10 @@ import { Link } from 'react-router'
 import { gsap } from '../hooks/useSmoothScroll'
 
 const POINTS = [
-  { title: 'Kojic Acid Clinically Proven', body: 'Targets melanin at the source to visibly reduce dark circles and pigmentation.' },
+  { title: 'Clinically Proven', body: 'Kojic Acid targets melanin at the source to visibly reduce dark circles and pigmentation.' },
   { title: 'Brightens and Revives', body: 'Restores radiance to dull, tired-looking under-eye skin with every use.' },
   { title: 'Lightweight and Fast-Absorbing', body: 'Absorbs instantly. No greasiness, no stickiness, just comfort.' },
-  { title: 'Gentle Enough for Daily Use', body: 'Safe for sensitive skin. Use morning and night for best results.' },
+  { title: 'Gentle Enough for Daily Use', body: 'Safe for sensitive skin. Best used at bedtime for optimal results.' },
 ]
 
 export default function Difference() {
@@ -33,7 +33,7 @@ export default function Difference() {
         {/* header */}
         <div className="diff-fade mb-10 text-center">
           <h2 className="font-serif text-3xl font-bold text-umber md:text-4xl lg:text-5xl">
-            Why Eyecojic Gel Works
+            Eyecojic Gel (Cojic Acid + Vitamin E)
           </h2>
         </div>
 
@@ -63,8 +63,8 @@ export default function Difference() {
                   </svg>
                 </span>
                 <div>
-                  <p className="font-serif text-lg font-semibold text-umber">{p.title}</p>
-                  <p className="mt-1 text-base leading-relaxed text-umber/70">{p.body}</p>
+                  <p className="text-base font-semibold uppercase tracking-widest text-umber">{p.title}</p>
+                  <p className="mt-1 text-base font-light leading-relaxed text-umber/70">{p.body}</p>
                 </div>
               </div>
             ))}

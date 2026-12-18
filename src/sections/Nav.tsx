@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useCart } from '../context/CartContext'
 
@@ -53,7 +53,7 @@ export default function Nav() {
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 md:px-10">
           <Link to="/" className="flex shrink-0 items-center" aria-label="Eyecojic home">
-            <img src="/images/Eyecojic logo final.png" alt="Eyecojic" className="h-12 w-auto object-contain lg:h-16" />
+            <img src="/images/logo.png" alt="Eyecojic" className="h-12 w-auto object-contain lg:h-16" />
           </Link>
 
           <nav className="hidden items-center gap-5 lg:flex xl:gap-8">
@@ -86,7 +86,7 @@ export default function Nav() {
               )}
             </button>
 
-            {/* profile icon — links to Shopify customer account */}
+            {/* profile icon � links to Shopify customer account */}
             <a
               href="https://shopify.com/84943732962/account"
               target="_blank"
@@ -99,7 +99,7 @@ export default function Nav() {
               </svg>
             </a>
 
-            {/* hamburger — mobile only */}
+            {/* hamburger � mobile only */}
             <button
               onClick={() => setMobileMenuOpen(true)}
               className="flex h-9 w-9 items-center justify-center lg:hidden"
@@ -118,7 +118,7 @@ export default function Nav() {
         <div className="fixed inset-0 z-[70] flex flex-col bg-white lg:hidden">
           <div className="flex items-center justify-between px-6 py-5">
             <Link to="/" onClick={() => setMobileMenuOpen(false)} aria-label="Eyecojic home">
-              <img src="/images/Eyecojic logo final.png" alt="Eyecojic" className="h-12 w-auto object-contain" />
+              <img src="/images/logo.png" alt="Eyecojic" className="h-12 w-auto object-contain" />
             </Link>
             <button
               onClick={() => setMobileMenuOpen(false)}
@@ -234,7 +234,7 @@ export default function Nav() {
             )}
 
             <button onClick={() => setAccountOpen(false)} className="mt-6 text-xs text-smoke hover:text-umber">
-              Close ✕
+              Close ?
             </button>
           </div>
         </div>

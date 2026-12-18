@@ -34,7 +34,7 @@ export default function Footer() {
           {/* col 1: logo + tagline + social */}
           <div className="flex flex-col gap-4">
             <Link to="/" aria-label="Eyecojic home">
-              <img src="/images/Eyecojic logo final.png" alt="Eyecojic" className="h-16 w-auto object-contain" />
+              <img src="/images/logo.png" alt="Eyecojic" className="h-16 w-auto object-contain" />
             </Link>
             <p className="text-sm font-light leading-relaxed text-white/70">
               Rooted in eye care since 1973, bringing gentle and effective under-eye solutions across India.

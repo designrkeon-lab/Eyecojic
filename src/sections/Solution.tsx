@@ -3,9 +3,9 @@ import { gsap } from '../hooks/useSmoothScroll'
 
 const STATS = [
   { number: '2%', label: 'Kojic Acid', desc: 'Clinically effective concentration' },
-  { number: '2–4', label: 'Weeks', desc: 'Visible results with daily use' },
+  { number: '2–4', label: 'Weeks', desc: 'Visible results with daily use at bed time' },
   { number: '50+', label: 'Years', desc: 'Legacy of trusted eye care since 1973' },
-  { number: '15g', label: 'Lightweight', desc: 'Non-greasy, fast-absorbing formula' },
+  { number: '15g', label: 'Under Eye Gel', desc: 'Lightweight, Non-Greasy, Fast-Absorbing Formula' },
 ]
 
 export default function Solution() {
@@ -32,7 +32,7 @@ export default function Solution() {
         {/* header */}
         <div className="sol-fade mb-12 text-center">
           <h2 className="font-serif text-3xl font-bold text-umber md:text-4xl lg:text-5xl">
-            <strong>The Science Behind Every Drop</strong>
+            <strong>Science Behind Eyecojic Gel</strong>
           </h2>
         </div>
 

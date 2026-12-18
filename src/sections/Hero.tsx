@@ -6,7 +6,7 @@ const BADGES = [
   'Kojic Acid Formula',
   'Non-Sticky Gel',
   'Paraben Free',
-  'Dermatologist Tested',
+  'Dermatologist Tested®',
 ]
 
 function Stars({ rating }: { rating: number }) {
@@ -48,23 +48,23 @@ export default function Hero() {
     <section
       id="top"
       ref={root}
-      className="w-full overflow-hidden bg-white pt-20 md:pt-24"
+      className="w-full bg-white pt-24 md:pt-28"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-5 md:grid-cols-2 md:gap-10 md:px-10">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-5 md:grid-cols-2 md:gap-4 md:px-10">
 
         {/* ── LEFT: TEXT ── */}
-        <div className="flex flex-col items-center py-8 text-center md:items-start md:py-14 md:text-left">
+        <div className="flex flex-col items-center py-8 text-center md:items-start md:py-14 md:text-left md:pl-16">
 
           {/* heading */}
-          <h1 className="hero-fade font-serif text-4xl font-bold leading-[1.15] text-umber md:text-5xl lg:text-6xl">
-            <strong>Bright, Rested Eyes</strong>
+          <h1 className="hero-fade font-serif text-2xl font-bold leading-[1.15] text-umber md:text-4xl lg:text-5xl">
+            <strong>Say No To</strong>
             <br />
-            <strong className="text-[#C40F4A]">Every Day.</strong>
+            <span className="block pl-10 md:pl-16"><strong className="text-[#C40F4A]">Dark Circles.</strong></span>
           </h1>
 
           {/* subtext */}
           <p className="hero-fade mt-5 max-w-sm text-base leading-relaxed text-umber/60">
-            Eyecojic Under Eye Gel is formulated with 2% Kojic Acid and Vitamin E to visibly reduce dark circles and refresh the delicate under-eye area.
+            Eyecojic Under Eye Gel is formulated with 2% Kojic Acid and Vitamin E to visibly reduce dark circles, Smoothen and Brighten skin around the eyes.
           </p>
 
           {/* CTAs */}
@@ -104,13 +104,13 @@ export default function Hero() {
         </div>
 
         {/* ── RIGHT: IMAGE ── */}
-        <div className="relative flex justify-center bg-white pb-6 md:pb-0 md:-mt-20">
+        <div className="relative flex justify-center items-end bg-white pt-6">
           <img
             src="/images/hero.png"
             alt="Eyecojic Under Eye Gel"
             fetchPriority="high"
             loading="eager"
-            className="h-auto w-full max-w-[280px] object-contain object-bottom md:max-w-full"
+            className="h-auto w-full max-w-[200px] object-contain md:max-w-[360px]"
             style={{ backgroundColor: 'white', mixBlendMode: 'multiply' }}
           />
         </div>

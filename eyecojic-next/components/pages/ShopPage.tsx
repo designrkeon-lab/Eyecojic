@@ -100,9 +100,9 @@ export default function ShopPage() {
 
         <div className="shop-fade mb-10 text-center">
           <h1 className="font-serif text-3xl font-bold leading-tight text-umber md:text-4xl lg:text-5xl">
-            <strong>Gentle Care For Brighter Eyes.</strong>
+            <strong>Gentle Care For Brighter Under Eyes.</strong>
           </h1>
-          <p className="mt-3 text-base font-light text-umber/60">Choose the perfect package for your eye care routine.</p>
+          <p className="mt-3 text-base font-light text-umber/60">Choose the perfect package for your under eye care routine.</p>
         </div>
 
         {/* product block */}

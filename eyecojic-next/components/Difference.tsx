@@ -8,7 +8,7 @@ const POINTS = [
   { title: 'Kojic Acid Clinically Proven', body: 'Targets melanin at the source to visibly reduce dark circles and pigmentation.' },
   { title: 'Brightens and Revives', body: 'Restores radiance to dull, tired-looking under-eye skin with every use.' },
   { title: 'Lightweight and Fast-Absorbing', body: 'Absorbs instantly. No greasiness, no stickiness, just comfort.' },
-  { title: 'Gentle Enough for Daily Use', body: 'Safe for sensitive skin. Use morning and night for best results.' },
+  { title: 'Gentle Enough for Daily Use', body: 'Safe for sensitive skin. Best used at bedtime for optimal results.' },
 ]
 
 export default function Difference() {

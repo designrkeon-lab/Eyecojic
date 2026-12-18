@@ -4,20 +4,20 @@ import { gsap } from '../hooks/useSmoothScroll'
 const STEPS = [
   {
     n: 'I',
-    title: 'TAP',
-    body: 'Gently tap the cream around your under-eye area from the inner to outer corner.',
+    title: 'Squeeze',
+    body: 'Squeeze a pea-sized amount of Eyecojic Gel onto your ring or index finger.',
     img: '/images/1.png',
   },
   {
     n: 'II',
     title: 'Apply',
-    body: 'Dot a pea-sized amount onto your ring or index finger for the gentlest touch.',
+    body: 'Gently apply around the under-eye area from the inner to outer corner.',
     img: '/images/2.png',
   },
   {
     n: 'III',
     title: 'Refresh',
-    body: 'Let it absorb completely to leave your skin feeling hydrated and revived.',
+    body: 'Let it absorb completely to leave your skin feeling hydrated and refreshed.',
     img: '/images/3.png',
   },
 ]
@@ -51,7 +51,7 @@ export default function Ritual() {
           </p>
           {/* step labels */}
           <div className="mt-5 flex items-center gap-3 text-base font-bold uppercase tracking-widest text-umber">
-            <span className="text-bronze">Tap</span>
+            <span className="text-bronze">Squeeze</span>
             <span className="text-umber/30">—</span>
             <span className="text-bronze">Apply</span>
             <span className="text-umber/30">—</span>
@@ -65,13 +65,13 @@ export default function Ritual() {
               key={s.n}
               className="ritual-card group bg-white p-6 transition-colors duration-700 hover:bg-[#fff5f7] md:p-10"
             >
-              <div className="mb-5 h-28 w-full overflow-hidden md:h-36">
+              <div className="mb-5 h-48 w-full overflow-hidden md:h-56">
                 <img
                   src={s.img}
                   alt={s.title}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="h-full w-full object-contain transition-transform duration-700 group-hover:scale-105"
                 />
               </div>
               <h3 className="font-serif text-2xl font-bold text-umber">

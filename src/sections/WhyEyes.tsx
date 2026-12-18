@@ -42,7 +42,7 @@ export default function WhyEyes() {
 
             {/* The Problem */}
             <div>
-              <h3 className="mb-4 font-serif text-3xl font-bold text-bronze md:text-4xl">The Problem</h3>
+              <h3 className="mb-4 font-serif text-3xl font-bold text-bronze md:text-4xl">Problem</h3>
               <ul className="space-y-3">
                 {PROBLEMS.map((p) => (
                   <li key={p} className="flex items-start gap-3 text-lg text-umber/80">
@@ -55,13 +55,29 @@ export default function WhyEyes() {
 
             {/* The Frustration */}
             <div>
-              <h3 className="mb-4 font-serif text-3xl font-bold text-bronze md:text-4xl">The Frustration</h3>
-              <p className="mb-2 text-lg font-semibold text-umber">
-                You have tried every eye cream.
-              </p>
-              <p className="text-lg leading-relaxed text-umber/70">
-                Most sit on the surface instead of absorbing. Dark circles stay. Puffiness returns. Nothing seems to work.
-              </p>
+              <h3 className="mb-4 font-serif text-3xl font-bold text-bronze md:text-4xl">Frustration</h3>
+              <ul className="space-y-3">
+                <li className="flex items-start gap-3 text-lg text-umber/80">
+                  <span className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-bronze" />
+                  You have tried many under eye creams.
+                </li>
+                <li className="flex items-start gap-3 text-lg text-umber/80">
+                  <span className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-bronze" />
+                  Most remain on the surface instead of absorbing.
+                </li>
+                <li className="flex items-start gap-3 text-lg text-umber/80">
+                  <span className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-bronze" />
+                  Dark circles remain.
+                </li>
+                <li className="flex items-start gap-3 text-lg text-umber/80">
+                  <span className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-bronze" />
+                  Puffiness returns.
+                </li>
+                <li className="flex items-start gap-3 text-lg text-umber/80">
+                  <span className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-bronze" />
+                  Nothing seems to work.
+                </li>
+              </ul>
             </div>
 
           </div>

@@ -4,15 +4,15 @@ import { gsap } from '../hooks/useSmoothScroll'
 const FAQS = [
   {
     q: 'What does Eyecojic Under Eye Gel do?',
-    a: 'Eyecojic is a light, cooling gel formulated with 2% Kojic Acid and Vitamin E to reduce the appearance of dark circles, brighten the under-eye area, and nourish the delicate skin around your eyes.',
+    a: 'Eyecojic gel formulated with 2% Kojic Acid and Vitamin E to reduce the appearance of dark circles, brighten the under-eye area, and nourish the delicate skin around your eyes.',
   },
   {
     q: 'How do I use it?',
-    a: 'Dot a pea-sized amount onto your ring finger and gently tap around the under-eye area from the inner to outer corner. Use morning and evening on clean skin for best results.',
+    a: 'Squeeze Eyecojic Gel on to your finger and gently apply around the under eye area. Use a bed time on clean skin for best results.',
   },
   {
     q: 'How soon will I see results?',
-    a: 'Most customers notice a visible difference within 2 to 4 weeks of consistent daily use. For best results, use morning and night as part of your regular routine.',
+    a: 'You can notice a visible difference within 2–4 weeks of consistent daily use for best results. Use at Bed time.',
   },
   {
     q: 'Is it safe for sensitive skin?',
